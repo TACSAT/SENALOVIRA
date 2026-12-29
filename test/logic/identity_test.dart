@@ -1,7 +1,7 @@
-// EN: Name, maker and links. The name is provisional, so it is written once in Dart and
+// EN: Name, maker and links. The name is final; it is written once in Dart and
 //     repeated only in the two native labels; this keeps them in step and makes sure no
 //     earlier name or maker is still shown to anyone.
-// FR: Nom, auteur et liens. Le nom est provisoire : il est écrit une fois en Dart et
+// FR: Nom, auteur et liens. Le nom est définitif ; il est écrit une fois en Dart et
 //     répété seulement dans les deux libellés natifs ; ceci les garde d'accord et vérifie
 //     qu'aucun ancien nom ou auteur n'est encore montré.
 

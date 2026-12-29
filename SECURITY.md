@@ -2,7 +2,7 @@
 
 Created and maintained by teagarden.net
 
-SENALOVIRA (working name) keeps everything on the phone: there is no account, server or
+SENALOVIRA keeps everything on the phone: there is no account, server or
 network access in the app, and on Android it does not request the internet permission. A
 security problem can still exist, for example in how records are stored, exported or
 locked, or in a library the app uses.
@@ -38,7 +38,7 @@ Only the latest release receives fixes. The app has not been released yet.
 
 Créé et maintenu par teagarden.net
 
-SENALOVIRA (nom provisoire) garde tout sur le téléphone : l'appli n'a ni compte, ni serveur,
+SENALOVIRA garde tout sur le téléphone : l'appli n'a ni compte, ni serveur,
 ni accès au réseau, et sur Android elle ne demande pas l'autorisation Internet. Un problème
 de sécurité peut tout de même exister, par exemple dans la façon dont les historiques sont
 conservés, exportés ou verrouillés, ou dans une bibliothèque utilisée par l'appli.

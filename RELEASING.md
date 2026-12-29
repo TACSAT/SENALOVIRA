@@ -1,14 +1,15 @@
-# Releasing SENALOVIRA (working name)
+# Releasing SENALOVIRA
 
 Created and maintained by teagarden.net
 
 ## Before the first release (owner)
 
 - [ ] teagarden.net app pages live: `tools/check_links.sh` passes.
-- [ ] Final name chosen, and checked for trademark and store conflicts. To change it, edit
-      `lib/config/app_identity.dart` and the two native labels.
-      **Settle this before the first upload, even a test one:** the app ID,
-      `net.teagarden.senalovira`, contains the name and is permanent from then on.
+- [x] Final name: SENALOVIRA (owner decision, 2026-12-29, after a search of trademark registers and
+      both stores).
+- [ ] **On the day of the first upload, even a test one:** search the registers and both stores for
+      the exact name again. The app ID, `net.teagarden.senalovira`, contains the name and is
+      permanent from then on.
 - [x] Contribution link: checked against both stores' rules on 2026-12-24 and removed from the
       app (see PLAN.md, Donations).
 - [x] App icon for iOS and Android: `tools/make_icons.py` draws every size, the iPhone launch image and

@@ -1,4 +1,4 @@
-# SENALOVIRA (working name, formerly SnowBird) — Project Plan
+# SENALOVIRA (formerly SnowBird) — Project Plan
 
 _Last updated: 2026-11-24. The July build was called feature-complete but was not; a review
 found gaps in counting, persistence, exports, alerts and accessibility, since fixed (see
@@ -514,6 +514,5 @@ Where this differs from a tick above, this section governs.
   up-to-date libraries (`REQUIREMENTS-places.md` section 17, decision 12). The public roadmap
   at `teagarden.net/apps/days/roadmap` shows the same.
 - **Open:** journeys and other windows per place (not built), the fluent review of the Spanish draft,
-  device testing, French review, final name (SENALOVIRA now shown on teagarden.net; trademark
-  search not done), icon, signing key, privacy policy publication, and the remaining
+  device testing, French review, icon, signing key, privacy policy publication, and the remaining
   dependency upgrades.
