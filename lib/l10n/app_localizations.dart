@@ -127,7 +127,7 @@ abstract class AppLocalizations {
   /// Body of the one-time backup reminder. Shown once at setup, never repeated.
   ///
   /// In en, this message translates to:
-  /// **'{appName} keeps everything on this device only — nothing is ever sent to us. Your trips are included in your phone\'s normal backup (iCloud or Google), so they move to a new phone automatically. Please make sure your phone backup is turned on.'**
+  /// **'{appName} stores your trips on this device and never sends them to us. If your phone\'s backup (iCloud or Google) is on, it includes them, so they can move to a new phone. Please make sure your phone backup is turned on.'**
   String backupReminderBody(String appName);
 
   /// Button label to dismiss the backup reminder.
@@ -775,7 +775,7 @@ abstract class AppLocalizations {
   /// About screen: privacy statement.
   ///
   /// In en, this message translates to:
-  /// **'{appName} has no account, no cloud, and no tracking. Everything you enter stays on this device and is never sent to the developer. Your data is included in your phone\'s normal backup (iCloud or Google), so it moves to a new phone with you.'**
+  /// **'{appName} has no account, no cloud service and no tracking. What you enter is stored on this device and is never sent to the developer. If your phone\'s backup (iCloud or Google) is on, it includes your data, so it can move to a new phone with you.'**
   String aboutPrivacyBody(String appName);
 
   /// Button opening the public source repository.

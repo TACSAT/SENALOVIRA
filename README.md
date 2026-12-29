@@ -24,7 +24,9 @@ no tracking, and no location detection: you enter your stays yourself.
   with days not recorded shown as unknown, never assumed.
 - Optionally record days worked in each place (off unless you turn it on).
 - Plan future stays, or try a what-if with one or several stops without saving it.
-- View day totals over windows you choose (e.g. a calendar year or a rolling 365 days).
+- View day totals for this year and the last 365 days, and for another period you choose for
+  each place, such as the last 180 days.
+- Group stays into journeys, and list them by date or by journey.
 - Set your own reminders. None are built in.
 - Print or export a Presence Record for all places or one country, as a PDF, plain text
   (for screen readers), image or CSV, after a preview of what it will contain. It is a
@@ -44,8 +46,8 @@ fully on-device and uses local storage only.
 ## Feedback and bugs
 
 - **Problems, requests, status and plans** are handled at
-  [teagarden.net](https://teagarden.net), from the app's About screen. Those pages are
-  being prepared; until they open, use this repository's Issues tab.
+  [teagarden.net](https://teagarden.net/apps/days/), from the app's About screen. The forms
+  there are not open yet; until they are, use this repository's Issues tab.
 - Every feature is free.
 
 ## Contributing
@@ -98,8 +100,9 @@ aucune détection de position : vous saisissez vous-même vos séjours.
   que vous ne l'activez pas).
 - Planifier de futurs séjours, ou essayer une hypothèse à une ou plusieurs étapes sans
   l'enregistrer.
-- Consulter les totaux de jours sur les périodes de votre choix (année civile ou
-  365 jours glissants).
+- Consulter les totaux de jours pour l'année en cours et les 365 derniers jours, et pour une
+  autre période de votre choix par lieu, comme les 180 derniers jours.
+- Regrouper les séjours en voyages, et les afficher par date ou par voyage.
 - Définir vos propres rappels. Aucun n'est intégré.
 - Imprimer ou exporter une fiche de présence pour tous les lieux ou un seul pays, en PDF,
   texte brut (pour lecteurs d'écran), image ou CSV, après un aperçu de son contenu. C'est
@@ -107,6 +110,8 @@ aucune détection de position : vous saisissez vous-même vos séjours.
   document officiel.
 - Verrouiller, si vous le souhaitez, l'appli avec la reconnaissance du visage, l'empreinte
   ou le code de votre téléphone.
+- L'utiliser en français ou en anglais. L'espagnol est une ébauche, signalée comme telle, tant
+  qu'une personne qui le maîtrise ne l'a pas révisée.
 - Vos historiques sont conservés sur votre appareil. L'application ne les transmet ni à
   teagarden.net ni à aucun service exploité par le développeur. Vous décidez s'ils sont
   sauvegardés (avec la sauvegarde iCloud ou Google habituelle de votre téléphone),
@@ -120,8 +125,9 @@ fonctionne entièrement sur l'appareil et n'utilise que le stockage local.
 ## Commentaires et bogues
 
 - **Problèmes, demandes, suivi et projets** sont traités sur
-  [teagarden.net](https://teagarden.net), depuis l'écran « À propos » de l'appli. Ces pages
-  sont en préparation; d'ici là, utilisez l'onglet Issues de ce dépôt.
+  [teagarden.net](https://teagarden.net/apps/days/?lang=fr), depuis l'écran « À propos » de
+  l'appli. Les formulaires n'y sont pas encore ouverts; d'ici là, utilisez l'onglet Issues de
+  ce dépôt.
 - Toutes les fonctionnalités sont gratuites.
 
 ## Auteur

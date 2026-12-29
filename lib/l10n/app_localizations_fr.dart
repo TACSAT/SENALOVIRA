@@ -24,7 +24,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String backupReminderBody(String appName) {
-    return '$appName conserve tout sur cet appareil uniquement — rien ne nous est jamais envoyé. Vos séjours sont inclus dans la sauvegarde normale de votre téléphone (iCloud ou Google) et se transfèrent donc automatiquement vers un nouveau téléphone. Assurez-vous que la sauvegarde de votre téléphone est activée.';
+    return '$appName conserve vos séjours sur cet appareil et ne nous les envoie jamais. Si la sauvegarde de votre téléphone (iCloud ou Google) est activée, elle les inclut et ils peuvent passer à un nouveau téléphone. Assurez-vous que la sauvegarde de votre téléphone est activée.';
   }
 
   @override
@@ -408,7 +408,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String aboutPrivacyBody(String appName) {
-    return '$appName n\'a aucun compte, aucun nuage et aucun suivi. Tout ce que vous saisissez reste sur cet appareil et n\'est jamais envoyé au développeur. Vos données sont incluses dans la sauvegarde normale de votre téléphone (iCloud ou Google) et vous suivent donc vers un nouveau téléphone.';
+    return '$appName n\'a aucun compte, aucun service en nuage et aucun suivi. Ce que vous saisissez est conservé sur cet appareil et n\'est jamais envoyé au développeur. Si la sauvegarde de votre téléphone (iCloud ou Google) est activée, elle inclut vos données, qui peuvent ainsi vous suivre vers un nouveau téléphone.';
   }
 
   @override

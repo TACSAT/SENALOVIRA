@@ -24,7 +24,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String backupReminderBody(String appName) {
-    return '$appName keeps everything on this device only — nothing is ever sent to us. Your trips are included in your phone\'s normal backup (iCloud or Google), so they move to a new phone automatically. Please make sure your phone backup is turned on.';
+    return '$appName stores your trips on this device and never sends them to us. If your phone\'s backup (iCloud or Google) is on, it includes them, so they can move to a new phone. Please make sure your phone backup is turned on.';
   }
 
   @override
@@ -404,7 +404,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String aboutPrivacyBody(String appName) {
-    return '$appName has no account, no cloud, and no tracking. Everything you enter stays on this device and is never sent to the developer. Your data is included in your phone\'s normal backup (iCloud or Google), so it moves to a new phone with you.';
+    return '$appName has no account, no cloud service and no tracking. What you enter is stored on this device and is never sent to the developer. If your phone\'s backup (iCloud or Google) is on, it includes your data, so it can move to a new phone with you.';
   }
 
   @override
