@@ -1,4 +1,4 @@
-# CLAUDE.md — SENALOVIRA (folder SENALOVIRA, repository snowbird)
+# CLAUDE.md — SENALOVIRA (folder and repository SENALOVIRA)
 
 Privacy-first, **on-device** Flutter app: a record-keeper and planner for US-days
 (snowbirds logging past trips, sketching planned ones, seeing day counts over any
@@ -52,9 +52,11 @@ the app never judges, but it computes any published formula the user could do by
 - **Creator and maintainer is `teagarden.net`** (since 2026-11-25) in the README, About
   screen, LICENSE, exports and store listings; no personal name.
 - **The app name is `SENALOVIRA`** (final, owner decision 2026-12-29). It lives in `lib/config/app_identity.dart`
-  and the two native labels, never in ARB text (use `{appName}`). Storage keys, the Dart
-  package and the repository name keep `snowbird` and must not follow the name, and the build
-  symlink target keeps it too. The local folder was renamed `SENALOVIRA` on 2026-11-28.
+  and the two native labels, never in ARB text (use `{appName}`). Storage keys and the
+  Dart package keep `snowbird` and must not follow the name, and the build symlink target keeps
+  it too. The local folder was renamed `SENALOVIRA` on 2026-11-28, and the GitHub repository
+  (`TACSAT/SENALOVIRA`, formerly `snowbird-in-usa-tracker`) on 2026-12-29. Never create another
+  repository with the old name: it would break GitHub's redirect.
 - **The app ID is `net.teagarden.senalovira`** on iOS and Android (owner decision,
   2026-12-24): `applicationId`, `namespace`, the Kotlin package and folder, and the Xcode
   bundle identifier. It becomes **permanent at the first upload** to either store:

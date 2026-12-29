@@ -36,8 +36,11 @@ abstract final class AppLinks {
         {'lang': languageCode},
       );
 
-  // EN: The public source-code repository.
-  // FR: Le dépôt public du code source.
-  static const String sourceUrl =
-      'https://github.com/TACSAT/snowbird-in-usa-tracker';
+  // EN: The public source-code repository, renamed from snowbird-in-usa-tracker on
+  //     2026-12-29, before any upload. GitHub redirects the old address, unless a new
+  //     repository ever takes the old name.
+  // FR: Le dépôt public du code source, renommé le 2026-12-29 (auparavant
+  //     snowbird-in-usa-tracker), avant tout envoi. GitHub redirige l'ancienne adresse,
+  //     sauf si un nouveau dépôt reprend un jour l'ancien nom.
+  static const String sourceUrl = 'https://github.com/TACSAT/SENALOVIRA';
 }

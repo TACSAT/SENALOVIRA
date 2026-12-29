@@ -431,7 +431,8 @@ in Canada and its provinces and territories, the United States, Mexico and
 Saint-Pierre-et-Miquelon, and optionally days worked.
 
 [`REQUIREMENTS-places.md`](REQUIREMENTS-places.md) is authoritative for this and **overrides
-this plan where they differ**. Its decisions were accepted 2026-11-25; nothing is built yet.
+this plan where they differ**. Its decisions were accepted 2026-11-25, and its first-release scope
+is built (checked 2026-12-29).
 
 | This plan | Becomes |
 |---|---|
@@ -513,6 +514,8 @@ Where this differs from a tick above, this section governs.
 - **First release scope (2026-11-29):** also journeys, other windows per place, Spanish and
   up-to-date libraries (`REQUIREMENTS-places.md` section 17, decision 12). The public roadmap
   at `teagarden.net/apps/days/roadmap` shows the same.
-- **Open:** journeys and other windows per place (not built), the fluent review of the Spanish draft,
-  device testing, French review, icon, signing key, privacy policy publication, and the remaining
-  dependency upgrades.
+- **Built since (2026-12-29):** journeys, other windows per place, the Spanish draft, the icon,
+  the public privacy page, the licences page and the age signal on iOS.
+- **Open:** the fluent reviews of the French and the Spanish draft, testing on real phones, the
+  trial by travellers, the Android signing key, the age signal on Android, and the remaining
+  dependency upgrades. The iPhone and iPad version comes first, in the United States and Canada.

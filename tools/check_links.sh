@@ -12,7 +12,7 @@ pages="
 /apps/days/roadmap
 /apps/days/privacy
 "
-urls=("https://github.com/TACSAT/snowbird-in-usa-tracker")
+urls=("https://github.com/TACSAT/SENALOVIRA")
 for p in $pages; do
   for lang in en fr es; do urls+=("https://teagarden.net$p?lang=$lang"); done
 done

@@ -25,7 +25,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String backupReminderBody(String appName) {
-    return '$appName guarda todo solo en este dispositivo: nunca se nos envía nada. Sus estancias se incluyen en la copia de seguridad normal de su teléfono (iCloud o Google), así que pasan automáticamente a un teléfono nuevo. Asegúrese de que la copia de seguridad de su teléfono esté activada.';
+    return '$appName guarda sus estancias en este dispositivo y nunca nos las envía. Si la copia de seguridad de su teléfono (iCloud o Google) está activada, las incluye, así que pueden pasar a un teléfono nuevo. Asegúrese de que la copia de seguridad de su teléfono esté activada.';
   }
 
   @override
@@ -409,7 +409,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aboutPrivacyBody(String appName) {
-    return '$appName no usa cuentas, ni la nube, ni rastreo. Todo lo que usted escribe se queda en este dispositivo y nunca se envía al desarrollador. Sus datos se incluyen en la copia de seguridad normal de su teléfono (iCloud o Google), así que pasan con usted a un teléfono nuevo.';
+    return '$appName no usa cuentas, ni servicios en la nube, ni rastreo. Lo que usted escribe se guarda en este dispositivo y nunca se envía al desarrollador. Si la copia de seguridad de su teléfono (iCloud o Google) está activada, incluye sus datos, así que pueden pasar con usted a un teléfono nuevo.';
   }
 
   @override

@@ -36,8 +36,8 @@ backed up, exported or shared.**
   ask for the user's age range. Only where Apple says this applies to you, the app asks Apple
   once on each device, and Apple may ask you before it answers. The app does not keep, use or
   send the answer: it works the same at every age. It notes on the device only that it has asked.
-- **Links:** the buttons on the About screen open teagarden.net, or the source code on
-  GitHub, in your browser, and only when you tap them. The app passes the language it is
+- **Links:** the help and source-code buttons on the About screen open teagarden.net,
+  or GitHub, in your browser, and only when you tap them. The app passes the language it is
   using and nothing else. What you send or pay on those sites is covered by their own
   privacy policies.
 - **Deleting your data:** delete stays, visits and alerts in the app, or uninstall it to remove
@@ -97,8 +97,8 @@ décidez s'ils sont sauvegardés, exportés ou partagés.**
   peut vous consulter avant de répondre. L'appli ne conserve, n'utilise et ne transmet pas la
   réponse : elle fonctionne de la même façon à tout âge. Elle note seulement, sur l'appareil,
   que la demande a été faite.
-- **Liens :** les boutons de l'écran « À propos » ouvrent teagarden.net, ou le code source
-  sur GitHub, dans votre navigateur, et seulement quand vous les touchez. L'appli transmet
+- **Liens :** les boutons d'aide et de code source de l'écran « À propos » ouvrent
+  teagarden.net, ou GitHub, dans votre navigateur, et seulement quand vous les touchez. L'appli transmet
   la langue utilisée et rien d'autre. Ce que vous envoyez ou payez sur ces sites relève de
   leurs propres politiques de confidentialité.
 - **Supprimer vos données :** supprimez séjours, visites et alertes dans l'appli, ou désinstallez-la
@@ -158,8 +158,8 @@ registros se incluyen en una copia de seguridad, se exportan o se comparten.**
   usted, la app se lo pregunta a Apple una vez en cada dispositivo, y Apple puede consultarle
   antes de responder. La app no guarda, usa ni envía la respuesta: funciona igual a cualquier
   edad. En el dispositivo solo anota que ya hizo la pregunta.
-- **Enlaces:** los botones de la pantalla “Acerca de” abren teagarden.net, o el código
-  fuente en GitHub, en su navegador, y solo cuando usted los toca. La app transmite el
+- **Enlaces:** los botones de ayuda y de código fuente de la pantalla “Acerca de” abren
+  teagarden.net, o GitHub, en su navegador, y solo cuando usted los toca. La app transmite el
   idioma que está usando y nada más. Lo que envíe o pague en esos sitios se rige por sus
   propias políticas de privacidad.
 - **Cómo borrar sus datos:** elimine las estancias, visitas y alertas en la app, o
