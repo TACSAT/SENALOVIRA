@@ -141,6 +141,24 @@ class AboutScreen extends StatelessWidget {
             strings.aboutLinksNote(AppIdentity.maker),
             style: theme.textTheme.bodySmall,
           ),
+          const SizedBox(height: 16),
+          // EN: The components inside the app (MIT, BSD, Apache) ask that their
+          //     notices travel with it. Below the note about the browser, because
+          //     this one opens inside the app.
+          // FR: Les composants de l'appli (MIT, BSD, Apache) demandent que leurs
+          //     mentions l'accompagnent. Sous la note sur le navigateur, car
+          //     celui-ci s'ouvre dans l'appli.
+          OutlinedButton.icon(
+            icon: const Icon(Icons.description_outlined),
+            label: Text(
+              strings.aboutLicencesButton,
+              textAlign: TextAlign.center,
+            ),
+            onPressed: () => showLicensePage(
+              context: context,
+              applicationName: AppIdentity.name,
+            ),
+          ),
           const SizedBox(height: 24),
           Center(
             child: Text(

@@ -34,7 +34,9 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -55,6 +57,12 @@ void main() async {
   //     runner de test Flutter l'appelle automatiquement ; les applis de
   //     production doivent l'appeler explicitement quand main() est asynchrone.
   WidgetsFlutterBinding.ensureInitialized();
+
+  // EN: The PDF fonts are files, not a package, so Flutter does not list their licence
+  //     by itself. Read only when someone opens the licences page.
+  // FR: Les polices du PDF sont des fichiers, pas un paquet ; Flutter n'ajoute donc pas
+  //     leur licence de lui-même. Lue seulement à l'ouverture de la page des licences.
+  LicenseRegistry.addLicense(fontLicences);
 
   final prefs = await SharedPreferences.getInstance();
   final storage = StorageService(prefs);
@@ -134,5 +142,12 @@ void main() async {
       ],
       child: const SnowBirdApp(),
     ),
+  );
+}
+
+Stream<LicenseEntry> fontLicences() async* {
+  yield LicenseEntryWithLineBreaks(
+    const ['Roboto'],
+    await rootBundle.loadString('assets/fonts/LICENSE.txt'),
   );
 }

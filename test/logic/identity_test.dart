@@ -57,6 +57,45 @@ void main() {
     }
   });
 
+  // EN: PRIVACY.md promises that the age range is neither kept, used nor sent. The
+  //     only native code that sees it must therefore not store, log or pass it on, and
+  //     must ask only where the law requires it.
+  // FR: PRIVACY.md promet que la tranche d'âge n'est ni conservée, ni utilisée, ni
+  //     transmise. Le seul code natif qui la voit ne doit donc pas la stocker, la
+  //     journaliser ni la passer plus loin, et ne la demander que si la loi l'exige.
+  test('the age answer is dropped and asked for only where required', () {
+    final code = File('ios/Runner/AgeSignal.swift')
+        .readAsLinesSync()
+        .where((line) => !line.trimLeft().startsWith('//'))
+        .join('\n');
+    expect(code, contains('guard try await isRequired() else { return }'));
+    expect(
+      code,
+      contains('_ = try await AgeRangeService.shared.requestAgeRange('),
+    );
+    expect('requestAgeRange('.allMatches(code), hasLength(1));
+    expect(
+      code,
+      isNot(
+        matches(
+          RegExp('UserDefaults|FlutterMethodChannel|URLSession|NSLog'
+              r'|print\(|Logger|lowerBound|upperBound'),
+        ),
+      ),
+    );
+    final project =
+        File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync();
+    expect(
+      'CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;'
+          .allMatches(project),
+      hasLength(3),
+      reason: 'debug, release and profile',
+    );
+    for (final word in ['Age range', "Tranche d'âge", 'Rango de edad']) {
+      expect(File('PRIVACY.md').readAsStringSync(), contains('**$word ('));
+    }
+  });
+
   // EN: The stores know the app by this ID alone. After the first upload it can never
   //     change: another ID is another app, without the user's records. It is therefore
   //     written out here, not taken from the name.

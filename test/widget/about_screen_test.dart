@@ -3,6 +3,7 @@
 // FR: L'écran À propos nomme l'auteur et ouvre la bonne page pour chaque bouton,
 //     seulement au toucher et dans la langue de l'appli.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:snowbird_in_usa_tracker/config/app_links.dart';
 import 'package:snowbird_in_usa_tracker/l10n/app_localizations.dart';
+import 'package:snowbird_in_usa_tracker/main.dart' show fontLicences;
 import 'package:snowbird_in_usa_tracker/screens/about_screen.dart';
 import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
@@ -79,6 +81,25 @@ void main() {
       await tester.pumpAndSettle();
       expect(launcher.opened, [AppLinks.sourceUrl]);
       expect(find.text(s.aboutLinksNote('teagarden.net')), findsOneWidget);
+
+      // EN: The licences open inside the app, never in the browser.
+      // FR: Les licences s'ouvrent dans l'appli, jamais dans le navigateur.
+      launcher.opened.clear();
+      await tester.tap(find.text(s.aboutLicencesButton));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(LicensePage), findsOneWidget);
+      expect(launcher.opened, isEmpty);
     });
   }
+
+  test('the PDF fonts bring their licence', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final LicenseEntry entry = await fontLicences().single;
+    expect(entry.packages, ['Roboto']);
+    expect(
+      entry.paragraphs.map((p) => p.text).join(' '),
+      contains('Apache License'),
+    );
+  });
 }

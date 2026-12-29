@@ -114,6 +114,7 @@
   "aboutPrivacyTitle": "Su privacidad",
   "aboutPrivacyBody": "{appName} no usa cuentas, ni la nube, ni rastreo. Todo lo que usted escribe se queda en este dispositivo y nunca se envía al desarrollador. Sus datos se incluyen en la copia de seguridad normal de su teléfono (iCloud o Google), así que pasan con usted a un teléfono nuevo.",
   "aboutSourceButton": "Ver el código fuente",
+  "aboutLicencesButton": "Licencias de código abierto",
   "linkError": "No se pudo abrir el enlace.",
   "referenceTitle": "Información por lugar",
   "referenceIntro": "Información neutral sobre cada lugar que cuenta la app. {appName} no fija ningún límite: usted escribe los suyos en Mis alertas. Esta página no es una asesoría: consulte su situación con un profesional calificado.",

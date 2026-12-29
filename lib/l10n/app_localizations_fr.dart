@@ -415,6 +415,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aboutSourceButton => 'Voir le code source';
 
   @override
+  String get aboutLicencesButton => 'Licences des logiciels libres';
+
+  @override
   String get linkError => 'Impossible d\'ouvrir le lien.';
 
   @override

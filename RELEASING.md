@@ -22,6 +22,14 @@ Created and maintained by teagarden.net
       It has the privacy contact Google requires.
 - [ ] **On the day of the first tester release:** replace the effective date in `PRIVACY.md`
       (en, fr, es) with that day's date, and show the same date on the teagarden.net privacy page.
+- [ ] iPhone: the app ID has the **Declared Age Range** capability in the Apple Developer account
+      (Certificates, Identifiers & Profiles). Without it the App Store build cannot be signed.
+- [ ] Have a US lawyer confirm the age-signal duty (Texas; California from 2027-01-01; Utah
+      from 2027-05-06; Louisiana from 2027-07-01; Alabama's rules are pending) and that asking
+      Apple once per device, then dropping the answer, meets it.
+- [ ] Before Google Play: the same duty on Android is not built yet.
+- [ ] The teagarden.net privacy page has the age-range paragraph of `PRIVACY.md`, and the same
+      start: the first tester release (it still says the first public release).
 - [ ] Check and submit the store forms: draft answers in `store/privacy-forms.md`.
 - [ ] Store pictures: `store/screenshots/` (not in git; `tools/store_shots.py` makes them again).
       Build with `--target=integration_test/store_shots_test.dart` (`flutter build ios --simulator
@@ -93,3 +101,6 @@ data on that device. Results: `DEVICE-PASS.md`.
 6. Run a what-if, then save it as a planned trip.
 7. Upgrade over the previous version and confirm the old trips load.
 8. Restore a phone backup and confirm the trips and alerts return.
+9. iPhone, age signal: with a sandbox Apple Account set to a place that requires it, Apple's
+   request appears once and the app works the same whatever the answer. Elsewhere, nothing
+   appears. Repeat with the app lock on.
