@@ -85,7 +85,13 @@ if [[ "$target" == android ]]; then
   if grep -q 'Android Debug' <<<"$certs$bundle"; then stop "signed with the debug key."; fi
   echo "READY $aab"
 elif [[ "$target" == ios ]]; then
+  # EN: Files left from an earlier build could be checked, or uploaded, by mistake.
+  # FR: Des fichiers d'un build précédent pourraient être vérifiés ou envoyés par erreur.
+  rm -f build/ios/ipa/*.ipa
   flutter build ipa --release --export-options-plist=ios/ExportOptions.plist
-  echo "READY $(ls build/ios/ipa/*.ipa)"
+  ipas=(build/ios/ipa/*.ipa)
+  [[ ${#ipas[@]} -eq 1 && -f "${ipas[0]}" ]] || stop "expected one .ipa in build/ios/ipa."
+  tools/check_ipa_signature.sh "${ipas[0]}" || stop "wrong signature: do not upload this file."
+  echo "READY ${ipas[0]}"
 fi
 [[ "$target" == check ]] || echo "After the upload: git tag 'store/$version' && git push origin 'store/$version'"

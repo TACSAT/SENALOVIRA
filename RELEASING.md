@@ -22,6 +22,9 @@ Created and maintained by teagarden.net
       It has the privacy contact Google requires.
 - [ ] **On the day of the first tester release:** replace the effective date in `PRIVACY.md`
       (en, fr, es) with that day's date, and show the same date on the teagarden.net privacy page.
+- [ ] iPhone: sign only with the **teagarden.net LLC** team (`HVH9622S8D`), never a personal team, which
+      would register the app ID for itself. `tools/check_ios_project.sh` (also in CI) checks the project, and
+      `tools/check_ipa_signature.sh` checks the finished file; the release script runs both.
 - [ ] iPhone: the app ID has the **Declared Age Range** capability in the Apple Developer account
       (Certificates, Identifiers & Profiles). Without it the App Store build cannot be signed.
 - [ ] Have a US lawyer confirm the age-signal duty (Texas; California from 2027-01-01; Utah
