@@ -134,6 +134,13 @@ the app never judges, but it computes any published formula the user could do by
   prompt itself causes). `services/device_auth.dart` is the interface (`LocalDeviceAuth` real,
   tests pass a fake through `SnowBirdApp(deviceAuth:)`). Android needs `FlutterFragmentActivity`
   and AppCompat themes; the APK permission allowlist includes USE_BIOMETRIC and USE_FINGERPRINT.
+- Age signal (iOS only): `ios/Runner/AgeSignal.swift`, started by `SceneDelegate`. Asks Apple
+  for the age range once per device, only when Apple reports that the law requires it, and
+  drops the answer (never stored, logged or sent to Dart; `identity_test.dart` checks). Needs
+  the Declared Age Range capability on the app ID. If a feature is ever restricted by age, or
+  data is collected, review it first. Android has no equivalent yet.
+- Licences: the About screen opens Flutter's `showLicensePage`; `fontLicences` in `main.dart`
+  adds the PDF fonts. A component added as plain files, not a package, must be added there too.
 - What-if: `PlaceWhatIf.computeStops` (several stops, each with an optional `WorkPlan`);
   `compute` is the one-stop case. Weekday chips are shared: `screens/weekday_chips.dart`.
 - Counting reads `TripRepository.countedStays` (stays plus each day visit as a one-day

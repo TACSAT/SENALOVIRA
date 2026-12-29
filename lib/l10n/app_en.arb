@@ -437,6 +437,9 @@
   "aboutSourceButton": "View the source code",
   "@aboutSourceButton": { "description": "Button opening the public source repository." },
 
+  "aboutLicencesButton": "Open-source licences",
+  "@aboutLicencesButton": { "description": "Button opening the notices of the open-source components inside the app." },
+
   "linkError": "Could not open the link.",
   "@linkError": { "description": "Shown when an external link cannot be opened." },
 

@@ -14,6 +14,10 @@ is added. Forms change: if a question is not here, stop and check it.
 | No location, contacts, photos, camera or microphone access | `Info.plist` asks only for Face ID; the APK allowlist has none of them |
 | The only thing sent anywhere is the app's language, in the address of a teagarden.net page the user taps | `lib/config/app_links.dart`, opened in the browser |
 
+On iPhone and iPad, where Apple says the law requires it, the app asks Apple for the user's age
+range and drops the answer at once (`ios/Runner/AgeSignal.swift`, added 2026-12-29). Nothing is
+kept or sent, so the "no data collected" answers below stand.
+
 iOS has no internet permission to withhold, so there the claim rests on the code and libraries.
 
 ## Apple: App Privacy
@@ -45,6 +49,10 @@ Answer **No** or **None** to everything: violence, sexual content, language, dru
 contests, horror, medical or wellness topics, advertising, messaging, social media, content shared
 between users, shared location, dating, unrestricted web access (links open in the phone's own
 browser), parental controls and age checks. Expected result: 4+.
+
+On age checks: the question is about features that restrict content by age, and the app has none.
+It does request Apple's age range where the law requires it; read the question's exact wording
+before answering.
 
 ## Google: Data safety
 

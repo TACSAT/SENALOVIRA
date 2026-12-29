@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  EN: Lets the app ask Apple for the user's age range where the law requires it
+      (AgeSignal.swift). The app ID needs the same capability, Declared Age Range.
+  FR: Permet à l'appli de demander à Apple la tranche d'âge de l'utilisateur là où la loi
+      l'exige (AgeSignal.swift). L'identifiant d'appli doit avoir la même capacité,
+      Declared Age Range.
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.developer.declared-age-range</key>
+	<true/>
+</dict>
+</plist>

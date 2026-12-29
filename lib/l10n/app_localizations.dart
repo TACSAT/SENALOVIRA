@@ -784,6 +784,12 @@ abstract class AppLocalizations {
   /// **'View the source code'**
   String get aboutSourceButton;
 
+  /// Button opening the notices of the open-source components inside the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licences'**
+  String get aboutLicencesButton;
+
   /// Shown when an external link cannot be opened.
   ///
   /// In en, this message translates to:
