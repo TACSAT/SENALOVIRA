@@ -1,6 +1,6 @@
 # SENALOVIRA
 
-_Working name, formerly SnowBird. / Nom provisoire, auparavant SnowBird._
+_Formerly SnowBird. / Auparavant SnowBird._
 
 A privacy-first, **on-device** record-keeper and planner for people who spend long
 periods moving around North America: full-time RV travellers, seasonal and travelling
