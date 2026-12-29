@@ -26,8 +26,9 @@ Created and maintained by teagarden.net
       (Certificates, Identifiers & Profiles). Without it the App Store build cannot be signed.
 - [ ] Have a US lawyer confirm the age-signal duty (Texas; California from 2027-01-01; Utah
       from 2027-05-06; Louisiana from 2027-07-01; Alabama's rules are pending) and that asking
-      Apple once per device, then dropping the answer, meets it.
-- [ ] Before Google Play: the same duty on Android is not built yet.
+      Apple or Google Play once per device, then dropping the answer, meets it.
+- [ ] Android: Google Play's age signal answers only an app installed from Google Play, so check it in the
+      internal test (device checklist, 10). Read its terms and the User Data policy again before release.
 - [ ] The teagarden.net privacy page has the age-range paragraph of `PRIVACY.md`, and the same
       start: the first tester release (it still says the first public release).
 - [ ] Check and submit the store forms: draft answers in `store/privacy-forms.md`.
@@ -104,3 +105,5 @@ data on that device. Results: `DEVICE-PASS.md`.
 9. iPhone, age signal: with a sandbox Apple Account set to a place that requires it, Apple's
    request appears once and the app works the same whatever the answer. Elsewhere, nothing
    appears. Repeat with the app lock on.
+10. Android, age signal: installed from Google Play, with an account in a place that requires it
+    (Texas) and then one elsewhere. The app shows nothing of its own and works the same in both.

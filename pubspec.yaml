@@ -120,3 +120,7 @@ flutter:
   assets:
     - assets/icon/app_icon.png
     - assets/fonts/
+    # EN: Licence notices of Google's Android libraries; the iPhone app has none of them.
+    # FR: Avis de licence des bibliothèques Android de Google ; absentes de l'appli iPhone.
+    - path: assets/licences/google_play.json
+      platforms: [android]

@@ -64,6 +64,11 @@ jobs:
       - run: flutter build apk --release
       - name: The app has no network permission
         run: tools/check_apk_permissions.sh build/app/outputs/flutter-apk/app-release.apk
+      # EN: After the build, which creates the Gradle wrapper that git ignores.
+      # FR: Après le build, qui crée le lanceur Gradle ignoré par git.
+      - name: Android age signal tests
+        working-directory: android
+        run: ./gradlew :app:testDebugUnitTest
 
   # EN: CI used to build Android only, so a broken iOS project went unnoticed. Built twice:
   #     with Flutter, then directly as Xcode does, because Flutter repairs some faults that

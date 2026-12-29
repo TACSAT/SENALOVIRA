@@ -33,6 +33,7 @@
 //     connexion sortante.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -63,6 +64,7 @@ void main() async {
   // FR: Les polices du PDF sont des fichiers, pas un paquet ; Flutter n'ajoute donc pas
   //     leur licence de lui-même. Lue seulement à l'ouverture de la page des licences.
   LicenseRegistry.addLicense(fontLicences);
+  LicenseRegistry.addLicense(androidLicences);
 
   final prefs = await SharedPreferences.getInstance();
   final storage = StorageService(prefs);
@@ -150,4 +152,22 @@ Stream<LicenseEntry> fontLicences() async* {
     const ['Roboto'],
     await rootBundle.loadString('assets/fonts/LICENSE.txt'),
   );
+}
+
+// EN: Google's libraries for the age signal are in the Android app only, and are not Dart
+//     packages. tools/collect_android_licences.py gathers their notices.
+// FR: Les bibliothèques de Google pour le signal d'âge sont dans l'appli Android seulement
+//     et ne sont pas des paquets Dart. tools/collect_android_licences.py rassemble leurs
+//     avis.
+Stream<LicenseEntry> androidLicences() async* {
+  if (defaultTargetPlatform != TargetPlatform.android) return;
+  final entries = jsonDecode(
+    await rootBundle.loadString('assets/licences/google_play.json'),
+  ) as List<dynamic>;
+  for (final entry in entries.cast<Map<String, dynamic>>()) {
+    yield LicenseEntryWithLineBreaks(
+      (entry['packages'] as List<dynamic>).cast<String>(),
+      entry['text'] as String,
+    );
+  }
 }

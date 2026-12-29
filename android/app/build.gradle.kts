@@ -59,6 +59,12 @@ android {
         }
     }
 
+    // EN: AgeSignalTest only needs an Activity object to pass along, not a working one.
+    // FR: AgeSignalTest n'a besoin que d'un objet Activity à transmettre, pas d'un vrai.
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     buildTypes {
         release {
             signingConfig =
@@ -81,4 +87,9 @@ dependencies {
     // EN: Companion library for core library desugaring (see compileOptions).
     // FR: Bibliothèque compagne du « desugaring » (voir compileOptions).
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // EN: Google Play's age range, asked for only where the law requires it (AgeSignal.kt).
+    // FR: La tranche d'âge de Google Play, demandée seulement là où la loi l'exige
+    //     (AgeSignal.kt).
+    implementation("com.google.android.play:age-signals:0.0.6")
+    testImplementation("junit:junit:4.13.2")
 }
