@@ -1588,4 +1588,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recordVisitWorked => 'Trabajó allí';
+
+  @override
+  String alertDeliveryScheduled(String date, String time) {
+    return 'Recordatorio programado para el $date, $time.';
+  }
+
+  @override
+  String alertDeliveryBlocked(String appName) {
+    return 'Este recordatorio no puede llegar: su teléfono no permite las notificaciones de $appName. Permítalas en la configuración del teléfono, o desactive y vuelva a activar esta alerta.';
+  }
+
+  @override
+  String get alertDeliveryFailed =>
+      'Recordatorio no programado: el teléfono no lo aceptó. La app lo intenta de nuevo cada vez que usted la abre.';
+
+  @override
+  String alertDeliveryWaiting(int count) {
+    return 'Recordatorio en espera: solo se pueden programar los próximos $count a la vez. Abra la app después de que llegue uno anterior para programar más.';
+  }
+
+  @override
+  String get alertDeliveryPassed =>
+      'La hora que eligió para este recordatorio ya pasó.';
 }

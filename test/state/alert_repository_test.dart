@@ -28,12 +28,18 @@ class RecordingScheduler implements AlertScheduler {
   final List<List<ScheduledAlert>> calls = [];
   List<ScheduledAlert> get last => calls.last;
 
+  // EN: What the phone answers; by default it accepts everything.
+  // FR: Ce que répond le téléphone ; par défaut il accepte tout.
+  ScheduleReport Function(List<ScheduledAlert>) answer =
+      (schedule) => ScheduleReport.all(schedule, ReminderDelivery.scheduled);
+
   @override
   Future<bool> ensurePermissions() async => true;
 
   @override
-  Future<void> reschedule(List<ScheduledAlert> schedule) async {
+  Future<ScheduleReport> reschedule(List<ScheduledAlert> schedule) async {
     calls.add(schedule);
+    return answer(schedule);
   }
 }
 
@@ -519,6 +525,118 @@ void main() {
       expect(s.loadAlerts(), hasLength(1));
     });
   });
+
+  // EN: R2, issue #40: each alert says whether its reminder will arrive.
+  // FR: R2, issue n° 40 : chaque alerte dit si son rappel arrivera.
+  group('reminder status', () {
+    // EN: The planned stay starts on Feb 1, so a 10-day target is reached on Feb 10.
+    // FR: Le séjour planifié commence le 1er fév. ; une cible de 10 jours est donc
+    //     atteinte le 10 fév.
+    Future<(AlertRepository, RecordingScheduler, DayAlert)> withAlert({
+      int leadDays = 0,
+      int thresholdDays = 10,
+      bool enabled = true,
+      ScheduleReport Function(List<ScheduledAlert>)? answer,
+    }) async {
+      final (alerts, trips, scheduler) = await build();
+      if (answer != null) scheduler.answer = answer;
+      await trips.addTrip(
+        Trip.create(
+          arrivalDate: DateTime(2025, 2, 1),
+          departureDate: DateTime(2025, 2, 28),
+          status: TripStatus.planned,
+        ),
+      );
+      final alert = DayAlert.create(
+        thresholdDays: thresholdDays,
+        windowDays: 365,
+        hour: 9,
+        minute: 0,
+        leadDays: leadDays,
+      ).copyWith(enabled: enabled);
+      await alerts.addAlert(alert);
+      return (alerts, scheduler, alert);
+    }
+
+    test('passes on what the phone did', () async {
+      for (final d in [
+        ReminderDelivery.scheduled,
+        ReminderDelivery.failed,
+        ReminderDelivery.waiting,
+      ]) {
+        final (alerts, _, alert) =
+            await withAlert(answer: (s) => ScheduleReport.all(s, d));
+        expect(alerts.deliveryOf(alert), d);
+      }
+    });
+
+    test('nothing is said before the phone answers, or of an inactive alert',
+        () async {
+      final (alerts, _, alert) = await withAlert(enabled: false);
+      expect(alerts.deliveryOf(alert), isNull);
+      final unasked = AlertRepository(
+        await openStorage(await SharedPreferences.getInstance()),
+        TripRepository(
+          await openStorage(await SharedPreferences.getInstance()),
+        ),
+        now: () => fixedNow,
+      );
+      expect(
+        unasked.deliveryOf(alert.copyWith(enabled: true)),
+        isNull,
+      );
+    });
+
+    test('a blocked phone is reported even with no date to remind of',
+        () async {
+      ScheduleReport off(List<ScheduledAlert> s) =>
+          ScheduleReport.all(s, ReminderDelivery.scheduled, blocked: true);
+      final (dated, _, a) = await withAlert(answer: off);
+      expect(dated.deliveryOf(a), ReminderDelivery.blocked);
+      final (undated, _, b) = await withAlert(answer: off, thresholdDays: 300);
+      expect(undated.projectedReachDate(b), isNull);
+      expect(undated.deliveryOf(b), ReminderDelivery.blocked);
+      final (allowed, _, c) = await withAlert(thresholdDays: 300);
+      expect(allowed.deliveryOf(c), isNull);
+    });
+
+    test('a delivery time already behind us is said', () async {
+      final (alerts, scheduler, alert) = await withAlert(leadDays: 40);
+      expect(scheduler.last, isEmpty);
+      expect(alerts.projectedReachDate(alert), DateTime(2025, 2, 10));
+      expect(alerts.deliveryOf(alert), ReminderDelivery.passed);
+    });
+
+    test('a scheduler that breaks counts as a failure', () async {
+      final (alerts, _, alert) =
+          await withAlert(answer: (_) => throw StateError('no stack'));
+      expect(alerts.deliveryOf(alert), ReminderDelivery.failed);
+    });
+
+    test('coming back from the settings updates the screen', () async {
+      var blocked = true;
+      final (alerts, _, alert) = await withAlert(
+        answer: (s) => ScheduleReport.all(
+          s,
+          ReminderDelivery.scheduled,
+          blocked: blocked,
+        ),
+      );
+      var told = 0;
+      alerts.addListener(() => told++);
+      blocked = false;
+      await alerts.refresh();
+      expect(told, greaterThan(0));
+      expect(alerts.deliveryOf(alert), ReminderDelivery.scheduled);
+    });
+
+    test('a pass that ends after disposal is harmless', () async {
+      final (alerts, _, _) = await withAlert();
+      final pass = alerts.refresh();
+      alerts.dispose();
+      await pass;
+    });
+  });
 }
 
 class _SlowScheduler extends RecordingScheduler {
@@ -526,17 +644,18 @@ class _SlowScheduler extends RecordingScheduler {
   int maxConcurrent = 0;
 
   @override
-  Future<void> reschedule(List<ScheduledAlert> schedule) async {
+  Future<ScheduleReport> reschedule(List<ScheduledAlert> schedule) async {
     _running++;
     if (_running > maxConcurrent) maxConcurrent = _running;
     await Future<void>.delayed(const Duration(milliseconds: 5));
-    await super.reschedule(schedule);
+    final report = await super.reschedule(schedule);
     _running--;
+    return report;
   }
 }
 
 class _BrokenScheduler extends RecordingScheduler {
   @override
-  Future<void> reschedule(List<ScheduledAlert> schedule) =>
+  Future<ScheduleReport> reschedule(List<ScheduledAlert> schedule) =>
       throw StateError('no notification stack');
 }

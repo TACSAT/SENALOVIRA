@@ -166,6 +166,8 @@ class _AlertTile extends StatelessWidget {
         strings.alertUnconfirmedDays(status.unconfirmedDays),
       if (reachDate == null && !reached && !status.reachedOnlyWithPlans)
         noReachText,
+      if (repo.deliveryOf(alert) case final delivery?)
+        _deliveryText(context, strings, delivery, reachDate),
     ].join('\n');
 
     return ListTile(
@@ -201,6 +203,35 @@ class _AlertTile extends StatelessWidget {
       ),
       onTap: () => _openEditor(context, existing: alert),
     );
+  }
+
+  // EN: Whether the reminder will arrive, in words and never by colour alone, so a
+  //     screen reader says it with the rest of the row. When it will not, the line says
+  //     what to do about it.
+  // FR: Si le rappel arrivera, en mots et jamais par la seule couleur, pour qu'un lecteur
+  //     d'écran le dise avec le reste de la rangée. Sinon, la ligne dit quoi faire.
+  String _deliveryText(
+    BuildContext context,
+    AppLocalizations strings,
+    ReminderDelivery delivery,
+    DateTime? reachDate,
+  ) {
+    switch (delivery) {
+      case ReminderDelivery.scheduled:
+        final moment = alert.fireMomentFor(reachDate!);
+        return strings.alertDeliveryScheduled(
+          DateFormat.yMMMMd(strings.localeName).format(moment),
+          TimeOfDay.fromDateTime(moment).format(context),
+        );
+      case ReminderDelivery.blocked:
+        return strings.alertDeliveryBlocked(AppIdentity.name);
+      case ReminderDelivery.failed:
+        return strings.alertDeliveryFailed;
+      case ReminderDelivery.waiting:
+        return strings.alertDeliveryWaiting(AlertScheduler.maxPending);
+      case ReminderDelivery.passed:
+        return strings.alertDeliveryPassed;
+    }
   }
 }
 

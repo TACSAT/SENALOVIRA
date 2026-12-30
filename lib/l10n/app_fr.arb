@@ -786,5 +786,11 @@
   "lockFailed": "Non déverrouillée. Vous pouvez réessayer.",
 
   "recordJobLabel": "Emploi ou contrat",
-  "recordVisitWorked": "Travaillé sur place"
+  "recordVisitWorked": "Travaillé sur place",
+
+  "alertDeliveryScheduled": "Rappel planifié pour le {date}, {time}.",
+  "alertDeliveryBlocked": "Ce rappel ne peut pas arriver : votre téléphone n'autorise pas les notifications de {appName}. Autorisez-les dans les réglages du téléphone, ou désactivez puis réactivez cette alerte.",
+  "alertDeliveryFailed": "Rappel non planifié : le téléphone ne l'a pas accepté. L'appli réessaie à chaque ouverture.",
+  "alertDeliveryWaiting": "Rappel en attente : seuls les {count} prochains peuvent être planifiés à la fois. Ouvrez l'appli après l'arrivée d'un rappel plus proche pour en planifier d'autres.",
+  "alertDeliveryPassed": "L'heure choisie pour ce rappel est passée."
 }

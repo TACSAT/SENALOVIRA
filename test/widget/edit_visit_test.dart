@@ -34,7 +34,10 @@ class _Scheduler implements AlertScheduler {
   @override
   Future<bool> ensurePermissions() async => true;
   @override
-  Future<void> reschedule(List<ScheduledAlert> schedule) async => calls++;
+  Future<ScheduleReport> reschedule(List<ScheduledAlert> schedule) async {
+    calls++;
+    return const ScheduleReport();
+  }
 }
 
 class _App {

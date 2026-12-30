@@ -45,7 +45,8 @@ class _NoScheduler implements AlertScheduler {
   Future<bool> ensurePermissions() async => true;
 
   @override
-  Future<void> reschedule(List<ScheduledAlert> schedule) async {}
+  Future<ScheduleReport> reschedule(List<ScheduledAlert> schedule) async =>
+      const ScheduleReport();
 }
 
 class _NoAuth extends DeviceAuth {

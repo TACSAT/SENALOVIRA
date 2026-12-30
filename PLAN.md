@@ -250,7 +250,10 @@ invariants (published arithmetic, never verdicts) and the bilingual code-style r
   nothing. _(Supports maintenance without breaking the no-data-collection invariant.)_
 - **FR-19 — Notification-permission lifecycle.** The app requests notification permission
   only when the user first creates an alert, explains why, and handles denial or later
-  revocation gracefully (alerts degrade to in-app only; no nagging).
+  revocation gracefully (alerts degrade to in-app only; no nagging). Under each active alert, the
+  list says whether its reminder is scheduled (date and time), blocked by the phone's settings,
+  not accepted by the phone, waiting (only the next 60 are scheduled), or already past its chosen
+  time. "Scheduled" is said only after reading it back from the phone. _(Added 2026-12-30.)_
 
 ### Preferences & accessibility
 
@@ -536,7 +539,7 @@ checked against the code and the requirements above. Sizes: S (small), M (medium
 | # | Change | Why | Size |
 |---|---|---|---|
 | ✅ R1 (PR #49) | A warning that stays on totals, what-if results and exports while some records cannot be read or come from a newer version | FR-13, NFR-4. Today it is one message at launch, so a wrong total or export can look complete | M |
-| R2 | Each reminder shows whether it is scheduled, blocked by the phone's permission, failed, or waiting (only the next 60 are scheduled) | FR-9, FR-19. Failures are silent today | M |
+| ✅ R2 | Each reminder shows whether it is scheduled, blocked by the phone's permission, failed, or waiting (only the next 60 are scheduled) | FR-9, FR-19. Failures are silent today | M |
 | R3 | App lock: hide the app-switcher preview, and drop keyboard focus behind the lock | WRK-11. The lock covers the screen but not these two | M |
 | ✅ R4 (PR #50) | Ask before deleting a day visit | FR-21 already requires it for destructive actions | S |
 | R5 | Remove leftover export files at launch, and when creating a file fails | `PRIVACY.md` says the copy is deleted once sharing ends; one left by a failure stays until the next export | S |

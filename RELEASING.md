@@ -98,7 +98,8 @@ simulator, `tools/lock_pass.sh <udid>` (real Face ID check). On an old phone,
 data on that device. Results: `DEVICE-PASS.md`.
 
 1. First alert: permission prompt appears; the alert arrives with the app closed and open.
-2. Deny permission, then switch the alert off and on.
+2. Deny permission, then switch the alert off and on. The alert says the phone does not allow
+   notifications; allow them in the phone's settings, return to the app, and it says "scheduled".
 3. Change the time zone and reopen; a delivered alert stays in the tray.
 4. Share the PDF, plain text, a multi-page PNG and the CSV, and print. Listen to the text
    file with VoiceOver and TalkBack. iPad especially.
