@@ -48,20 +48,29 @@ class VisitsScreen extends StatelessWidget {
               child: Text(strings.visitsEmpty),
             ),
           for (final visit in visits)
-            MergeSemantics(
-              child: ListTile(
-                title: Text(placeFullName(strings, visit.place)),
-                subtitle: Text(
-                  visit.status == TripStatus.planned
-                      ? '${dateFmt.format(visit.date)} · '
-                          '${strings.tripStatusPlanned}'
-                      : dateFmt.format(visit.date),
+            // EN: Not merged into one item: a screen reader needs two, the visit
+            //     (opens it) and its delete button, or a double tap could reach the
+            //     wrong one (issue #40).
+            // FR: Pas fusionnés en un seul élément : un lecteur d'écran en a besoin
+            //     de deux, la visite (l'ouvre) et son bouton de suppression, sinon
+            //     un double toucher pourrait atteindre le mauvais (issue n° 40).
+            ListTile(
+              title: Text(placeFullName(strings, visit.place)),
+              subtitle: Text(
+                visit.status == TripStatus.planned
+                    ? '${dateFmt.format(visit.date)} · '
+                        '${strings.tripStatusPlanned}'
+                    : dateFmt.format(visit.date),
+              ),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => VisitEditScreen(existing: visit),
                 ),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  tooltip: strings.deleteVisit,
-                  onPressed: () => _delete(context, visit),
-                ),
+              ),
+              trailing: IconButton(
+                icon: const Icon(Icons.delete_outline),
+                tooltip: strings.deleteVisit,
+                onPressed: () => _delete(context, visit),
               ),
             ),
         ],
@@ -76,11 +85,40 @@ class VisitsScreen extends StatelessWidget {
     );
   }
 
+  // EN: Asked first, naming the visit: the button sits in a list of similar rows, and
+  //     a deleted day changes the totals (FR-21).
+  // FR: Demandé d'abord, en nommant la visite : le bouton est dans une liste de
+  //     rangées semblables, et un jour supprimé change les totaux (FR-21).
   Future<void> _delete(BuildContext context, DayVisit visit) async {
     final strings = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final repo = context.read<TripRepository>();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        scrollable: true,
+        title: Text(strings.deleteVisit),
+        content: Text(
+          strings.deleteVisitConfirm(
+            placeFullName(strings, visit.place),
+            DateFormat.yMMMMd(strings.localeName).format(visit.date),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(strings.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: Text(strings.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
     try {
-      await context.read<TripRepository>().deleteVisit(visit.id);
+      await repo.deleteVisit(visit.id);
     } on StorageWriteException {
       messenger.showSnackBar(SnackBar(content: Text(strings.errorSaveFailed)));
     }
@@ -88,7 +126,11 @@ class VisitsScreen extends StatelessWidget {
 }
 
 class VisitEditScreen extends StatefulWidget {
-  const VisitEditScreen({super.key});
+  // EN: The visit to correct or confirm, or null for a new one.
+  // FR: La visite à corriger ou à confirmer, ou null pour une nouvelle.
+  final DayVisit? existing;
+
+  const VisitEditScreen({super.key, this.existing});
 
   @override
   State<VisitEditScreen> createState() => _VisitEditScreenState();
@@ -105,19 +147,31 @@ class _VisitEditScreenState extends State<VisitEditScreen> {
   @override
   void initState() {
     super.initState();
+    // EN: "Worked there" is loaded even when days worked are turned off and its
+    //     switch is hidden, so saving another change never loses it.
+    // FR: « Travaillé sur place » est chargé même quand les jours travaillés sont
+    //     désactivés et son interrupteur masqué ; enregistrer un autre changement ne
+    //     le perd donc jamais.
+    final existing = widget.existing;
+    if (existing != null) {
+      _status = existing.status;
+      _date = existing.date;
+      _place = existing.place;
+      _worked = existing.worked;
+      return;
+    }
     final now = DateTime.now();
     _date = DateTime(now.year, now.month, now.day);
     // EN: Start on the last recorded place, never a planned one (issue #44), as
     //     a new stay does, so someone who records one country sees no extra step
-    //     on every visit (section 18,
-    //     owner decision 2026-11-28). The place stays shown and can be changed
-    //     before saving; with nothing recorded yet it is still asked for.
+    //     on every visit (section 18, owner decision 2026-11-28). The place stays
+    //     shown and can be changed before saving; with nothing recorded yet it is
+    //     still asked for.
     // FR: Partir du dernier lieu consigné, jamais d'un lieu prévu (issue n° 44),
     //     comme un nouveau séjour, pour que quelqu'un qui ne consigne qu'un pays
-    //     n'ait pas d'étape de plus à chaque
-    //     visite (section 18, décision du propriétaire du 2026-11-28). Le lieu
-    //     reste affiché et peut être changé avant d'enregistrer ; sans rien de
-    //     consigné, il est encore demandé.
+    //     n'ait pas d'étape de plus à chaque visite (section 18, décision du
+    //     propriétaire du 2026-11-28). Le lieu reste affiché et peut être changé
+    //     avant d'enregistrer ; sans rien de consigné, il est encore demandé.
     _place = context.read<TripRepository>().startingPlace(_status);
   }
 
@@ -130,15 +184,26 @@ class _VisitEditScreenState extends State<VisitEditScreen> {
       setState(() => _placeError = strings.errorPlaceRequired);
       return;
     }
+    final repo = context.read<TripRepository>();
+    final existing = widget.existing;
     try {
-      await context.read<TripRepository>().addVisit(
-            DayVisit.create(
-              date: _date,
-              place: place,
-              status: _status,
-              worked: _worked,
-            ),
-          );
+      await (existing == null
+          ? repo.addVisit(
+              DayVisit.create(
+                date: _date,
+                place: place,
+                status: _status,
+                worked: _worked,
+              ),
+            )
+          : repo.updateVisit(
+              existing.copyWith(
+                date: _date,
+                place: place,
+                status: _status,
+                worked: _worked,
+              ),
+            ));
     } on TripValidationException catch (e) {
       if (e.problem == TripProblem.tooMany) {
         messenger.showSnackBar(
@@ -161,7 +226,11 @@ class _VisitEditScreenState extends State<VisitEditScreen> {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(strings.addVisit)),
+      appBar: AppBar(
+        title: Text(
+          widget.existing == null ? strings.addVisit : strings.editVisit,
+        ),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

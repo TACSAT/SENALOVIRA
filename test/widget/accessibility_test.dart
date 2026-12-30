@@ -30,6 +30,7 @@ import 'package:snowbird_in_usa_tracker/l10n/app_localizations.dart';
 import 'package:snowbird_in_usa_tracker/services/device_auth.dart';
 import 'package:snowbird_in_usa_tracker/models/crossing_info.dart';
 import 'package:snowbird_in_usa_tracker/models/day_alert.dart';
+import 'package:snowbird_in_usa_tracker/models/day_visit.dart';
 import 'package:snowbird_in_usa_tracker/models/trip.dart';
 import 'package:snowbird_in_usa_tracker/screens/about_screen.dart';
 import 'package:snowbird_in_usa_tracker/screens/alerts_screen.dart';
@@ -246,6 +247,13 @@ void main() {
           SplitStayScreen(stay: openTrip),
           const VisitsScreen(),
           const VisitEditScreen(),
+          VisitEditScreen(
+            existing: DayVisit.create(
+              date: DateTime(2026, 6, 9),
+              place: Place.parse('CA-QC'),
+              status: TripStatus.planned,
+            ),
+          ),
           const PlacesSettingsScreen(),
           const ExportScreen(),
           WorkCalendarScreen(

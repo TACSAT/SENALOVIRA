@@ -621,6 +621,8 @@
   "errorSplitDate": "Choisissez une date comprise dans le séjour.",
   "visitsTitle": "Visites d'un jour",
   "visitsExplain": "Une visite d'un jour est une partie de journée passée dans un autre lieu, sans y déménager : travail, courses ou rendez-vous. Elle compte comme un jour de présence dans ce lieu, sans séjour aller ni séjour retour.",
+  "editVisit": "Modifier la visite d'un jour",
+  "deleteVisitConfirm": "Supprimer la visite d'un jour du {date} : {place} ? Cette action est irréversible.",
   "visitsEmpty": "Aucune visite d'un jour enregistrée.",
   "addVisit": "Ajouter une visite",
   "deleteVisit": "Supprimer la visite d'un jour",
