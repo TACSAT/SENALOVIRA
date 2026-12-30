@@ -325,6 +325,17 @@ void main() {
           //     vérifier ici.
           for (final d in _stops(tester)) {
             if (d.flagsCollection.isSlider) expect(d.label, isNotEmpty);
+            // EN: What is announced as a button or a switch must also work with
+            //     a double tap: hiding a control's inside from screen readers
+            //     hides its action too (issue #40).
+            // FR: Ce qui est annoncé comme bouton ou interrupteur doit aussi
+            //     répondre au double toucher : masquer l'intérieur d'un contrôle
+            //     aux lecteurs d'écran masque aussi son action (issue n° 40).
+            final f = d.flagsCollection;
+            if ((f.isButton || f.isToggled != Tristate.none) &&
+                f.isEnabled != Tristate.isFalse) {
+              expect(d.hasAction(SemanticsAction.tap), isTrue, reason: d.label);
+            }
           }
         }
 
@@ -474,6 +485,65 @@ void main() {
     expect(spt.hasAction(SemanticsAction.tap), isTrue);
     expect(spt.label, contains('3'));
     expect(_headings(tester), contains('Days present'));
+    handle.dispose();
+  });
+
+  // EN: Performed through the semantics tree, as VoiceOver and TalkBack do. A
+  //     finger tap would reach the control even with the action missing.
+  // FR: Exécuté par l'arbre sémantique, comme le font VoiceOver et TalkBack. Un
+  //     toucher du doigt atteindrait le contrôle même sans cette action.
+  void activate(WidgetTester tester, Pattern label) =>
+      tester.semantics.tap(find.semantics.byLabel(label));
+
+  testWidgets('a screen reader can open and close the regions of a place',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    final a = await _start(tester, size: tall);
+    await a.trips.addTrip(
+      Trip.create(
+        arrivalDate: DateTime(now.year, now.month, now.day - 2),
+        departureDate: null,
+        status: TripStatus.actual,
+        place: Place.parse('CA-YT'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final country = RegExp('^Canada: ');
+    final region = RegExp('^Yukon.*: ');
+    expect(find.semantics.byLabel(region), findsNothing);
+    activate(tester, country);
+    await tester.pumpAndSettle();
+    expect(find.semantics.byLabel(region), findsOne);
+    expect(
+      _stop(tester, country).flagsCollection.isExpanded,
+      Tristate.isTrue,
+    );
+    activate(tester, country);
+    await tester.pumpAndSettle();
+    expect(find.semantics.byLabel(region), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets('a screen reader can mark a work day', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _start(tester, size: tall);
+    await _open(
+      tester,
+      WorkCalendarScreen(
+        from: DateTime(2026, 3, 2),
+        to: DateTime(2026, 3, 8),
+        plan: WorkPlan(weekdays: const {1, 2, 3, 4, 5}),
+      ),
+    );
+    final day = RegExp('March 3, 2026');
+    Tristate worked() => _stop(tester, day).flagsCollection.isToggled;
+    expect(worked(), Tristate.isTrue);
+    activate(tester, day);
+    await tester.pumpAndSettle();
+    expect(worked(), Tristate.isFalse);
+    activate(tester, day);
+    await tester.pumpAndSettle();
+    expect(worked(), Tristate.isTrue);
     handle.dispose();
   });
 

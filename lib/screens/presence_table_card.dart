@@ -416,6 +416,11 @@ class _FigureRow extends StatelessWidget {
           : expanded!
               ? strings.tableHideRegions
               : strings.tableShowRegions,
+      // EN: Repeated here because ExcludeSemantics below hides the InkWell's own
+      //     action: without it a screen reader announces a button that does nothing.
+      // FR: Répété ici car ExcludeSemantics, plus bas, masque l'action de l'InkWell :
+      //     sans cela, un lecteur d'écran annonce un bouton qui ne fait rien.
+      onTap: onTap,
       child: ExcludeSemantics(
         child: InkWell(
           onTap: onTap,
@@ -425,7 +430,18 @@ class _FigureRow extends StatelessWidget {
               top: 6,
               bottom: 6,
             ),
-            child: content,
+            // EN: A row that opens is a touch target, so it gets at least 48 points
+            //     of height, padding included; the others stay compact.
+            // FR: Une rangée qui s'ouvre est une cible à toucher : au moins 48 points
+            //     de haut, marges comprises ; les autres restent compactes.
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: onTap == null ? 0 : 36),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                heightFactor: 1,
+                child: content,
+              ),
+            ),
           ),
         ),
       ),
