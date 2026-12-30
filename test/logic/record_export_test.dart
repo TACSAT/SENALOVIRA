@@ -222,38 +222,88 @@ void main() {
     expect(fake.params!.files!.single.path, 'x.png');
   });
 
-  // EN: No copy of the record may outlive the share: the folder is gone once the
-  //     share sheet is done, after a send and after a failure alike, and the
-  //     share sheet still saw the file while it existed.
-  // FR: Aucune copie de la fiche ne doit survivre au partage : le dossier
-  //     disparaît une fois la feuille de partage terminée, après un envoi comme
-  //     après un échec, et la feuille a bien vu le fichier tant qu'il existait.
-  test('the export folder is deleted after sharing, even when it fails',
-      () async {
+  // EN: No copy of the record may outlive the export: the folder is gone after a send,
+  //     after a failed share, and after a failure while the file was being written (R5),
+  //     and the share sheet still saw the file while it existed.
+  // FR: Aucune copie de la fiche ne doit survivre à l'export : le dossier disparaît après
+  //     un envoi, après un partage échoué et après un échec pendant l'écriture du fichier
+  //     (R5), et la feuille de partage a bien vu le fichier tant qu'il existait.
+  test('the export folder is deleted whatever happens', () async {
     final temp = await Directory.systemTemp.createTemp('snowbird');
     addTearDown(() => temp.delete(recursive: true));
     const origin = Rect.fromLTWH(0, 0, 1, 1);
+    Future<void> share(Directory dir) async {
+      final file = await RecordExporter.writeText('record', dir);
+      await RecordExporter.shareFiles([file], 'text/plain', origin);
+    }
 
-    final dir = await RecordExporter.freshExportDir(temp);
-    final file = await RecordExporter.writeText('record', dir);
-    await RecordExporter.shareThenDiscard(dir, [file], 'text/plain', origin);
+    await RecordExporter.inExportDir(temp, share);
     expect(fake.existedDuringShare, isTrue);
-    expect(dir.existsSync(), isFalse);
+    expect(temp.listSync(), isEmpty);
 
-    // EN: Now the share itself fails, as a platform error would.
-    // FR: Maintenant le partage échoue, comme le ferait une erreur de plateforme.
     fake.fail = true;
-    final again = await RecordExporter.freshExportDir(temp);
-    final second = await RecordExporter.writeText('record', again);
     await expectLater(
-      RecordExporter.shareThenDiscard(again, [second], 'text/plain', origin),
-      throwsA(isA<StateError>()),
+      RecordExporter.inExportDir(temp, share),
+      throwsStateError,
     );
-    expect(again.existsSync(), isFalse);
+    expect(temp.listSync(), isEmpty);
+
+    // EN: The second page cannot be made; the first is already written.
+    // FR: La deuxième page ne peut être faite ; la première est déjà écrite.
+    Stream<Uint8List> pages() async* {
+      yield Uint8List.fromList([1]);
+      expect(temp.listSync(recursive: true).whereType<File>(), hasLength(1));
+      throw const FileSystemException('full');
+    }
+
+    await expectLater(
+      RecordExporter.inExportDir(
+        temp,
+        (dir) => RecordExporter.writeImages(pages(), dir),
+      ),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(temp.listSync(), isEmpty);
 
     // EN: Deleting a folder that is already gone is not an error.
     // FR: Supprimer un dossier déjà disparu n'est pas une erreur.
-    await RecordExporter.discardExportDir(again);
+    await RecordExporter.discardExportDir(Directory('${temp.path}/gone'));
+  });
+
+  test('launch clears what an interrupted export left, and nothing else',
+      () async {
+    final temp = await Directory.systemTemp.createTemp('snowbird');
+    addTearDown(() => temp.delete(recursive: true));
+    final left = await RecordExporter.freshExportDir(temp);
+    await RecordExporter.writeText('record', left);
+    File named(String name) =>
+        File('${temp.path}/$name')..createSync(recursive: true);
+    named('printing123456789.tmp');
+    // EN: Kept: the copy another app may still be reading, and files that are not ours.
+    // FR: Gardés : la copie qu'une autre appli lit peut-être encore, et ce qui n'est pas
+    //     à nous.
+    final kept = [
+      named('share_plus/us-presence-record.pdf'),
+      named('printing-notes.tmp'),
+      named('other.tmp'),
+    ];
+
+    await RecordExporter.clearLeftovers(temp);
+    expect(left.existsSync(), isFalse);
+    expect(
+      {
+        for (final f in temp.listSync(recursive: true).whereType<File>())
+          f.path,
+      },
+      {for (final f in kept) f.path},
+    );
+  });
+
+  test('a cleanup that cannot run does not stop the launch', () async {
+    await RecordExporter.clearLeftovers(Directory('/nowhere/at/all'));
+    // EN: No path_provider in this test: the folder itself cannot be found.
+    // FR: Pas de path_provider dans ce test : le dossier lui-même est introuvable.
+    await RecordExporter.clearLeftovers();
   });
 }
 

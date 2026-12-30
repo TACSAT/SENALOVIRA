@@ -22,6 +22,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/widgets.dart' show Rect;
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
@@ -213,10 +214,11 @@ abstract final class RecordExporter {
   }) async {
     final bytes =
         await buildPdf(record, strings: strings, localeName: localeName);
-    final dir = await freshExportDir(await getTemporaryDirectory());
-    final file = File('${dir.path}/${fileBaseFor(record)}.pdf');
-    await file.writeAsBytes(bytes, flush: true);
-    await shareThenDiscard(dir, [file], 'application/pdf', origin);
+    await inExportDir(await getTemporaryDirectory(), (dir) async {
+      final file = File('${dir.path}/${fileBaseFor(record)}.pdf');
+      await file.writeAsBytes(bytes, flush: true);
+      await shareFiles([file], 'application/pdf', origin);
+    });
   }
 
   // EN: Share the record as images, one PNG per PDF page (200 dpi), so a long
@@ -232,13 +234,14 @@ abstract final class RecordExporter {
   }) async {
     final bytes =
         await buildPdf(record, strings: strings, localeName: localeName);
-    final dir = await freshExportDir(await getTemporaryDirectory());
-    final files = await writeImages(
-      Printing.raster(bytes, dpi: 200).asyncMap((page) => page.toPng()),
-      dir,
-      base: fileBaseFor(record),
-    );
-    await shareThenDiscard(dir, files, 'image/png', origin);
+    await inExportDir(await getTemporaryDirectory(), (dir) async {
+      final files = await writeImages(
+        Printing.raster(bytes, dpi: 200).asyncMap((page) => page.toPng()),
+        dir,
+        base: fileBaseFor(record),
+      );
+      await shareFiles(files, 'image/png', origin);
+    });
   }
 
   // EN: Share the plain-text record, the format meant to be listened to.
@@ -249,13 +252,12 @@ abstract final class RecordExporter {
     required String localeName,
     required Rect origin,
   }) async {
-    final dir = await freshExportDir(await getTemporaryDirectory());
-    final file = await writeText(
-      buildRecordText(record, strings: strings, localeName: localeName),
-      dir,
-      base: fileBaseFor(record),
-    );
-    await shareThenDiscard(dir, [file], 'text/plain', origin);
+    final text =
+        buildRecordText(record, strings: strings, localeName: localeName);
+    await inExportDir(await getTemporaryDirectory(), (dir) async {
+      final file = await writeText(text, dir, base: fileBaseFor(record));
+      await shareFiles([file], 'text/plain', origin);
+    });
   }
 
   // EN: Share the CSV via the OS share sheet. A UTF-8 BOM is prepended so desktop
@@ -271,13 +273,14 @@ abstract final class RecordExporter {
     PresenceRecord record, {
     required Rect origin,
   }) async {
-    final dir = await freshExportDir(await getTemporaryDirectory());
-    final file = File('${dir.path}/${fileBaseFor(record)}-by-day.csv');
-    await file.writeAsBytes(
-      [0xEF, 0xBB, 0xBF, ...utf8.encode(record.toLedgerCsv())],
-      flush: true,
-    );
-    await shareThenDiscard(dir, [file], 'text/csv', origin);
+    await inExportDir(await getTemporaryDirectory(), (dir) async {
+      final file = File('${dir.path}/${fileBaseFor(record)}-by-day.csv');
+      await file.writeAsBytes(
+        [0xEF, 0xBB, 0xBF, ...utf8.encode(record.toLedgerCsv())],
+        flush: true,
+      );
+      await shareFiles([file], 'text/csv', origin);
+    });
   }
 
   static Future<void> shareCsv(
@@ -285,13 +288,14 @@ abstract final class RecordExporter {
     required Rect origin,
   }) async {
     final bom = [0xEF, 0xBB, 0xBF];
-    final dir = await freshExportDir(await getTemporaryDirectory());
-    final file = File('${dir.path}/${fileBaseFor(record)}.csv');
-    await file.writeAsBytes(
-      [...bom, ...utf8.encode(record.toCsv())],
-      flush: true,
-    );
-    await shareThenDiscard(dir, [file], 'text/csv', origin);
+    await inExportDir(await getTemporaryDirectory(), (dir) async {
+      final file = File('${dir.path}/${fileBaseFor(record)}.csv');
+      await file.writeAsBytes(
+        [...bom, ...utf8.encode(record.toCsv())],
+        flush: true,
+      );
+      await shareFiles([file], 'text/csv', origin);
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -299,19 +303,58 @@ abstract final class RecordExporter {
   // FR: Briques publiques, pour être testées sans canaux de plateforme.
   // ---------------------------------------------------------------------------
 
-  // EN: An empty export folder. Each share deletes its folder as soon as the share
-  //     sheet is done (see shareThenDiscard); clearing it here as well catches a
-  //     copy left behind if the app was closed or crashed mid-share, so old copies
-  //     of travel history never pile up in temporary storage.
-  // FR: Un dossier d'export vide. Chaque partage supprime son dossier dès que la
-  //     feuille de partage a fini (voir shareThenDiscard) ; le vider ici aussi
-  //     rattrape une copie laissée si l'appli a été fermée ou s'est arrêtée en
-  //     plein partage, afin que d'anciennes copies de l'historique ne
-  //     s'accumulent jamais en stockage temporaire.
+  // EN: An empty export folder; whatever an earlier export left in it goes first.
+  // FR: Un dossier d'export vide ; ce qu'un export précédent y a laissé part d'abord.
   static Future<Directory> freshExportDir(Directory temp) async {
-    final dir = Directory('${temp.path}/snowbird-export');
+    final dir = _exportDirIn(temp);
     if (await dir.exists()) await dir.delete(recursive: true);
     return dir.create(recursive: true);
+  }
+
+  static Directory _exportDirIn(Directory temp) =>
+      Directory('${temp.path}/snowbird-export');
+
+  // EN: Delete what an interrupted export left behind: the app may have been closed, or
+  //     the phone switched off, before inExportDir could. Run at each launch, BEFORE the
+  //     first screen, so it can never meet a new export. A failure is ignored: opening
+  //     the app matters more, and the next launch tries again.
+  //
+  //     Two places. Our own folder; and, on Android, the PDF that the printing plugin
+  //     writes to make pictures ("printing<digits>.tmp"). It deletes that file itself,
+  //     but not when a step fails, for example on a full phone.
+  //
+  //     share_plus's copy (cacheDir/share_plus) is left alone: the app that received it
+  //     may still be reading it. It is replaced at the next share (see inExportDir).
+  // FR: Supprimer ce qu'un export interrompu a laissé : l'appli a pu être fermée, ou le
+  //     téléphone éteint, avant qu'inExportDir ne le fasse. Lancé à chaque démarrage,
+  //     AVANT le premier écran, donc jamais en même temps qu'un nouvel export. Un échec
+  //     est ignoré : ouvrir l'appli compte davantage, et le prochain démarrage réessaie.
+  //
+  //     Deux endroits. Notre propre dossier ; et, sur Android, le PDF que le paquet
+  //     d'impression écrit pour faire des images (« printing<chiffres>.tmp »). Il le
+  //     supprime lui-même, sauf quand une étape échoue, p. ex. sur un téléphone plein.
+  //
+  //     La copie de share_plus (cacheDir/share_plus) est laissée : l'appli qui l'a reçue
+  //     peut être en train de la lire. Elle est remplacée au partage suivant (voir
+  //     inExportDir).
+  static Future<void> clearLeftovers([Directory? temp]) async {
+    try {
+      final dir = temp ?? await getTemporaryDirectory();
+      await discardExportDir(_exportDirIn(dir));
+      final pluginFile = RegExp(r'^printing\d+\.tmp$');
+      await for (final entry in dir.list(followLinks: false)) {
+        if (entry is File && pluginFile.hasMatch(entry.uri.pathSegments.last)) {
+          try {
+            await entry.delete();
+          } on FileSystemException {
+            // EN: One stubborn file must not keep the others.
+            // FR: Un fichier récalcitrant ne doit pas garder les autres.
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('[RecordExporter] Cleanup failed: ${e.runtimeType}');
+    }
   }
 
   // EN: Write each page as it arrives, so only one page is held in memory.
@@ -344,8 +387,8 @@ abstract final class RecordExporter {
       File('${dir.path}/$base.txt')
           .writeAsBytes([0xEF, 0xBB, 0xBF, ...utf8.encode(text)], flush: true);
 
-  // EN: Share, then delete the export folder, whether the user sent the file,
-  //     cancelled, or the share failed: the record is sensitive (places over time,
+  // EN: Run [body] in an empty export folder, then delete the folder, whether the user
+  //     sent the file, cancelled, or any step failed, writing the file included: the record is sensitive (places over time,
   //     days worked, notes), so no copy should outlive the share. This is safe
   //     because the receiving app never reads our folder once share() returns.
   //     On iOS, share() completes only when the share sheet's completion handler
@@ -354,8 +397,9 @@ abstract final class RecordExporter {
   //     (cacheDir/share_plus) and grants the receiver that copy, which it may
   //     read later (e.g. a mail draft); share_plus clears that copy itself at the
   //     start of the next share, and we must not touch it.
-  // FR: Partager, puis supprimer le dossier d'export, que l'utilisateur ait envoyé
-  //     le fichier, annulé, ou que le partage ait échoué : la fiche est sensible
+  // FR: Exécuter [body] dans un dossier d'export vide, puis supprimer le dossier, que
+  //     l'utilisateur ait envoyé le fichier, annulé, ou qu'une étape ait échoué, écriture
+  //     du fichier comprise : la fiche est sensible
   //     (lieux dans le temps, jours travaillés, notes), donc aucune copie ne doit
   //     survivre au partage. C'est sans risque car l'appli réceptrice ne lit
   //     jamais notre dossier une fois share() terminé. Sur iOS, share() ne se
@@ -366,14 +410,13 @@ abstract final class RecordExporter {
   //     peut lire plus tard (p. ex. un brouillon de courriel) ; share_plus efface
   //     lui-même cette copie au début du partage suivant, et nous ne devons pas
   //     y toucher.
-  static Future<void> shareThenDiscard(
-    Directory dir,
-    List<File> files,
-    String mime,
-    Rect origin,
+  static Future<void> inExportDir(
+    Directory temp,
+    Future<void> Function(Directory dir) body,
   ) async {
+    final dir = await freshExportDir(temp);
     try {
-      await shareFiles(files, mime, origin);
+      await body(dir);
     } finally {
       await discardExportDir(dir);
     }
@@ -381,16 +424,16 @@ abstract final class RecordExporter {
 
   // EN: Delete an export folder. A failure to delete (file locked, already gone)
   //     must never turn a successful share into an error on screen; the next
-  //     export's freshExportDir clears whatever is left.
+  //     launch or export clears whatever is left.
   // FR: Supprimer un dossier d'export. Un échec de suppression (fichier verrouillé,
   //     déjà disparu) ne doit jamais changer un partage réussi en erreur à
-  //     l'écran ; le freshExportDir du prochain export efface ce qui reste.
+  //     l'écran ; le prochain démarrage ou export efface ce qui reste.
   static Future<void> discardExportDir(Directory dir) async {
     try {
       if (await dir.exists()) await dir.delete(recursive: true);
     } on FileSystemException {
-      // EN: Left for the next freshExportDir (see above).
-      // FR: Laissé au prochain freshExportDir (voir ci-dessus).
+      // EN: Left for clearLeftovers or the next freshExportDir.
+      // FR: Laissé à clearLeftovers ou au prochain freshExportDir.
     }
   }
 
