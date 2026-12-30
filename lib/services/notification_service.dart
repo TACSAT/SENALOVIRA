@@ -243,7 +243,13 @@ class NotificationService implements AlertScheduler {
             alert.kind == AlertKind.dayCountThreshold
         ? strings.alertNotificationWorkedPlace(place, body)
         : strings.alertNotificationWithPlace(place, body);
-    return (title, placed);
+    // EN: A date that rests on plans must not read as a fact (issue #42).
+    // FR: Une date qui repose sur des projets ne doit pas se lire comme un fait
+    //     (issue n° 42).
+    return (
+      title,
+      entry.countsPlans ? '$placed ${strings.alertCountsPlans}' : placed,
+    );
   }
 
   Future<void> _scheduleOne(ScheduledAlert entry) async {

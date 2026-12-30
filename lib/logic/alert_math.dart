@@ -91,11 +91,11 @@ abstract final class AlertMath {
     return null;
   }
 
-  // EN: The count over the last [windowDays] ending [today], actual and
-  //     planned, as the alerts list shows "reached" today.
-  // FR: Le compte sur les [windowDays] derniers jours se terminant [today],
-  //     réels et planifiés, comme la liste des alertes montre « atteint »
-  //     aujourd'hui.
+  // EN: The count over the last [windowDays] ending [today], over every stay and
+  //     visit given: the caller leaves plans out to know what is really recorded.
+  // FR: Le compte sur les [windowDays] derniers jours se terminant [today], pour
+  //     tous les séjours et visites reçus : l'appelant écarte les projets pour
+  //     savoir ce qui est vraiment consigné.
   static int countInLastDays({
     required List<Trip> stays,
     List<DayVisit> visits = const [],

@@ -440,6 +440,9 @@
   "errorTimeRequired": "Choisissez une heure de livraison.",
 
   "alertReached": "Atteinte en date d'aujourd'hui",
+  "alertReachedOnlyWithPlans": "Non atteinte avec les jours consignés. Avec vos jours planifiés, la cible est déjà atteinte.",
+  "alertCountsPlans": "Jours planifiés compris.",
+  "alertUnconfirmedDays": "{count, plural, =0{0 jour planifié jusqu'à aujourd'hui n'est pas confirmé.} =1{1 jour planifié jusqu'à aujourd'hui n'est pas confirmé. Marquez-le comme réel ou supprimez-le.} other{{count} jours planifiés jusqu'à aujourd'hui ne sont pas confirmés. Marquez-les comme réels ou supprimez-les.}}",
 
   "exploreTitle": "Explorer les jours et projets",
 

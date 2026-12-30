@@ -40,6 +40,25 @@ void main() {
     expect(en, contains('March 16, 2026'));
   });
 
+  test('a reminder that rests on plans says so, in every language', () {
+    for (final (language, words) in [
+      ('en', 'This counts planned days.'),
+      ('fr', 'Jours planifiés compris.'),
+      ('es', 'Incluye días planeados.'),
+    ]) {
+      final service = NotificationService(locale: () => Locale(language));
+      final plain = entry();
+      final planned = ScheduledAlert(
+        alert: plain.alert,
+        reachDate: plain.reachDate,
+        fireMoment: plain.fireMoment,
+        countsPlans: true,
+      );
+      expect(service.textFor(plain).$2, isNot(contains(words)));
+      expect(service.textFor(planned).$2, endsWith(words));
+    }
+  });
+
   test('an unsupported language falls back to English', () {
     final service = NotificationService(locale: () => const Locale('de'));
     final (_, body) = service.textFor(entry(leadDays: 3));

@@ -134,20 +134,32 @@ class _AlertTile extends StatelessWidget {
             ? strings.alertInUsNow
             : strings.alertNoVisits;
 
-    final reachDate = repo.projectedReachDate(alert);
+    final status = repo.statusOf(alert);
+    final reachDate = status.reachDate;
     // EN: A target met in the past is stated as such; a date still ahead (the next
     //     crossing) is shown as a projection.
     // FR: Une cible atteinte dans le passé est dite telle ; une date à venir (le
     //     prochain franchissement) est montrée comme projection.
-    final reached = repo.isReached(alert);
+    // EN: "Reached" is said of recorded days only. When plans matter, the line says
+    //     so and points at past plans that were never confirmed (issue #42).
+    // FR: « Atteinte » ne se dit que des jours consignés. Quand des projets
+    //     comptent, la ligne le dit et signale les projets passés jamais confirmés
+    //     (issue n° 42).
+    final reached = status.reached;
     final isSincePast = isSince && reached;
     final projection = [
       if (reached) strings.alertReached,
+      if (status.reachedOnlyWithPlans) strings.alertReachedOnlyWithPlans,
       if (reachDate != null && !isSincePast)
         strings.alertProjectedReach(
           DateFormat.yMMMMd(strings.localeName).format(reachDate),
         ),
-      if (reachDate == null && !reached) noReachText,
+      if (status.countsPlans) strings.alertCountsPlans,
+      if (status.unconfirmedDays > 0 &&
+          (status.reachedOnlyWithPlans || status.countsPlans))
+        strings.alertUnconfirmedDays(status.unconfirmedDays),
+      if (reachDate == null && !reached && !status.reachedOnlyWithPlans)
+        noReachText,
     ].join('\n');
 
     return ListTile(

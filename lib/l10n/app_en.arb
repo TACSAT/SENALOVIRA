@@ -580,6 +580,20 @@
 
   "alertReached": "Reached as of today",
 
+  "alertReachedOnlyWithPlans": "Not reached on recorded days. With your planned days, the target is already met.",
+
+  "alertCountsPlans": "This counts planned days.",
+  "@alertCountsPlans": {
+    "description": "Under a projected date, and at the end of a reminder, when the date depends on planned stays or visits."
+  },
+
+  "alertUnconfirmedDays": "{count, plural, =1{1 planned day up to today is not confirmed. Mark it as actual or delete it.} other{{count} planned days up to today are not confirmed. Mark them as actual or delete them.}}",
+  "@alertUnconfirmedDays": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
   "exploreTitle": "Explore days and plans",
 
   "exploreRangeHeading": "Days in a period",

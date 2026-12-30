@@ -560,6 +560,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get alertReached => 'Alcanzada al día de hoy';
 
   @override
+  String get alertReachedOnlyWithPlans =>
+      'No alcanzada con los días registrados. Con sus días planeados, la meta ya está cumplida.';
+
+  @override
+  String get alertCountsPlans => 'Incluye días planeados.';
+
+  @override
+  String alertUnconfirmedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count días planeados hasta hoy no están confirmados. Márquelos como reales o elimínelos.',
+      one:
+          '1 día planeado hasta hoy no está confirmado. Márquelo como real o elimínelo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get exploreTitle => 'Explorar días y planes';
 
   @override
