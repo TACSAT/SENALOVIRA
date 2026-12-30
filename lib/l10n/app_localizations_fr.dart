@@ -525,6 +525,35 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre changement n\'a pas pu être enregistré sur cet appareil.';
 
   @override
+  String get missingRecordsTitle => 'Des données manquent à ces chiffres';
+
+  @override
+  String get missingRecordsUnreadable =>
+      'Des séjours ou des visites d\'un jour enregistrés n\'ont pas pu être lus; ils ne sont donc ni affichés ni comptés, et les totaux peuvent être trop bas. L\'original est conservé sur cet appareil. Comparez votre liste avec vos propres papiers et ajoutez ce qui manque.';
+
+  @override
+  String missingRecordsNewer(String appName) {
+    return 'Une partie de vos données a été enregistrée par une version plus récente de $appName; elle n\'est donc ni affichée ni comptée ici, et les totaux peuvent être trop bas. Veuillez mettre l\'appli à jour.';
+  }
+
+  @override
+  String get missingRecordsChecked => 'J\'ai vérifié mes données';
+
+  @override
+  String get missingRecordsConfirmTitle => 'Masquer cet avertissement?';
+
+  @override
+  String get missingRecordsConfirmBody =>
+      'Ne le faites que lorsque votre liste est complète. Les totaux et les fichiers exportés ne diront plus que des données peuvent manquer. L\'original illisible reste sur cet appareil.';
+
+  @override
+  String get missingRecordsHide => 'Masquer l\'avertissement';
+
+  @override
+  String get recordIncomplete =>
+      'Cette fiche peut être incomplète : des séjours ou des visites d\'un jour enregistrés n\'ont pas pu être lus par l\'appli et n\'y figurent pas.';
+
+  @override
   String get storageProblemTitle => 'Des données enregistrées sont illisibles';
 
   @override

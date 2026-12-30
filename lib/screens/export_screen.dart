@@ -31,9 +31,11 @@ import 'package:provider/provider.dart';
 import 'package:snowbird_in_usa_tracker/l10n/app_localizations.dart';
 import 'package:snowbird_in_usa_tracker/logic/presence_record.dart';
 import 'package:snowbird_in_usa_tracker/models/place.dart';
+import 'package:snowbird_in_usa_tracker/screens/missing_records_notice.dart';
 import 'package:snowbird_in_usa_tracker/screens/place_names.dart';
 import 'package:snowbird_in_usa_tracker/screens/section_heading.dart';
 import 'package:snowbird_in_usa_tracker/services/record_exporter.dart';
+import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/presence_settings.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
@@ -91,6 +93,7 @@ class _ExportScreenState extends State<ExportScreen> {
       tracked: settings.tracked,
       home: settings.home,
       includeWork: work,
+      incomplete: repo.recordsProblem != StorageLoadProblem.none,
     );
 
     return Scaffold(
@@ -98,6 +101,7 @@ class _ExportScreenState extends State<ExportScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
+          const MissingRecordsNotice(),
           SectionHeading(
             strings.exportScopeHeading,
             style: theme.textTheme.titleSmall,
@@ -290,6 +294,9 @@ class _Preview extends StatelessWidget {
         record.includeWork
             ? strings.exportPreviewWorkYes
             : strings.exportPreviewWorkNo,
+      // EN: The very line the file will carry.
+      // FR: La ligne même que portera le fichier.
+      if (record.incomplete) strings.recordIncomplete,
     ];
     return Card(
       child: Padding(

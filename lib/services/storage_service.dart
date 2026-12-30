@@ -134,6 +134,12 @@ class StorageService {
   //     il ne fait que les ordonner.
   static const _kListByJourneyKey = 'snowbird.settings.listByJourney.v1';
 
+  // EN: How many set-aside originals the user has already checked their records
+  //     against; a new one makes the warning come back.
+  // FR: Combien d'originaux mis de côté l'utilisateur a déjà comparés à ses
+  //     données ; un nouvel original fait revenir l'avertissement.
+  static const _kMissingCheckedKey = 'snowbird.flags.missingChecked.v1';
+
   final SharedPreferences _prefs;
 
   // EN: Inject SharedPreferences so this service can be unit-tested without a
@@ -167,6 +173,53 @@ class StorageService {
   final Map<String, String> _premigration = {};
 
   StorageLoadProblem get loadProblem => _loadProblem;
+
+  // EN: Whether stays or day visits are missing from what the app shows, NOW. Unlike
+  //     [loadProblem], which describes this launch, it survives a save and a
+  //     restart: saving sets the damaged original aside and writes a clean list, so
+  //     the next launch loads without a problem although the records are still
+  //     missing. Damaged alerts do not count: no total depends on them.
+  // FR: Si des séjours ou des visites d'un jour manquent à ce que montre l'appli, EN
+  //     CE MOMENT. Contrairement à [loadProblem], qui décrit ce lancement, il survit
+  //     à un enregistrement et à un redémarrage : enregistrer met l'original abîmé
+  //     de côté et écrit une liste saine ; le lancement suivant se charge donc sans
+  //     problème bien que les données manquent toujours. Les alertes abîmées ne
+  //     comptent pas : aucun total n'en dépend.
+  StorageLoadProblem get recordsProblem {
+    if (_recordKeys.any(_readOnly.contains)) {
+      return StorageLoadProblem.newerVersion;
+    }
+    if (tripsPending || visitsPending || _setAside > _checked) {
+      return StorageLoadProblem.unreadable;
+    }
+    return StorageLoadProblem.none;
+  }
+
+  static const _recordKeys = [_kTripsKey, _kVisitsKey];
+
+  // EN: Damaged text read at this launch and not yet set aside by a save.
+  // FR: Texte abîmé lu à ce lancement et pas encore mis de côté par un
+  //     enregistrement.
+  bool get tripsPending => _toQuarantine.containsKey(_kTripsKey);
+  bool get visitsPending => _toQuarantine.containsKey(_kVisitsKey);
+
+  // EN: get(), not the typed getters: a wrong-typed value must not stop the app.
+  // FR: get(), pas les accesseurs typés : une valeur du mauvais type ne doit pas
+  //     arrêter l'appli.
+  int get _setAside => _recordKeys.fold(0, (sum, key) {
+        final kept = _prefs.get('$key.quarantine');
+        return sum + (kept is List ? kept.length : 0);
+      });
+
+  int get _checked {
+    final value = _prefs.get(_kMissingCheckedKey);
+    return value is int ? value : 0;
+  }
+
+  // EN: The user has checked their records. The originals set aside are kept.
+  // FR: L'utilisateur a vérifié ses données. Les originaux mis de côté sont gardés.
+  Future<void> setMissingRecordsChecked() =>
+      _write(() => _prefs.setInt(_kMissingCheckedKey, _setAside));
 
   // EN: Load the persisted trips. Bad records are skipped one by one so they never
   //     hide the good ones, and the original text is kept for quarantine.

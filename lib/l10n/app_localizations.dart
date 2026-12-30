@@ -958,6 +958,54 @@ abstract class AppLocalizations {
   /// **'Your change could not be saved on this device.'**
   String get errorSaveFailed;
 
+  /// No description provided for @missingRecordsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Some records are missing from these figures'**
+  String get missingRecordsTitle;
+
+  /// No description provided for @missingRecordsUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Some saved stays or day visits could not be read, so they are not shown or counted, and totals may be too low. The original is kept on this device. Compare your list with your own papers and add what is missing.'**
+  String get missingRecordsUnreadable;
+
+  /// No description provided for @missingRecordsNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of your data was saved by a newer version of {appName}, so it is not shown or counted here, and totals may be too low. Please update the app.'**
+  String missingRecordsNewer(String appName);
+
+  /// No description provided for @missingRecordsChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'I have checked my records'**
+  String get missingRecordsChecked;
+
+  /// No description provided for @missingRecordsConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this warning?'**
+  String get missingRecordsConfirmTitle;
+
+  /// No description provided for @missingRecordsConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only do this once your list is complete. Totals and exported files will no longer say that records may be missing. The original that could not be read stays on this device.'**
+  String get missingRecordsConfirmBody;
+
+  /// No description provided for @missingRecordsHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the warning'**
+  String get missingRecordsHide;
+
+  /// No description provided for @recordIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'This record may be incomplete: some saved stays or day visits could not be read by the app and are not included.'**
+  String get recordIncomplete;
+
   /// No description provided for @storageProblemTitle.
   ///
   /// In en, this message translates to:

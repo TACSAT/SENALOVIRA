@@ -397,6 +397,16 @@ abstract final class RecordExporter {
             color: PdfColors.grey700,
           ),
         ),
+        if (record.incomplete) ...[
+          pw.SizedBox(height: 6),
+          pw.Text(
+            fonts.printable(strings.recordIncomplete),
+            style: const pw.TextStyle(
+              fontSize: 11,
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+        ],
         pw.Divider(color: PdfColors.grey400),
       ],
     );

@@ -162,6 +162,13 @@ class PresenceRecord {
   //     contient donc aucun détail de travail.
   final bool includeWork;
 
+  // EN: True when saved stays or visits could not be read, so the totals may be too
+  //     low. Every format then says so: the file outlives the app's own warning.
+  // FR: Vrai quand des séjours ou visites enregistrés n'ont pas pu être lus ; les
+  //     totaux peuvent donc être trop bas. Chaque format le dit alors : le fichier
+  //     survit à l'avertissement de l'appli.
+  final bool incomplete;
+
   final HomeBase _home;
 
   const PresenceRecord._({
@@ -172,6 +179,7 @@ class PresenceRecord {
     required this.totals,
     required this.places,
     required this.includeWork,
+    required this.incomplete,
     required HomeBase home,
   }) : _home = home;
 
@@ -217,6 +225,7 @@ class PresenceRecord {
     List<TrackedPlace>? tracked,
     HomeBase? home,
     bool includeWork = false,
+    bool incomplete = false,
   }) {
     final asOfDate = _dateOnly(asOf ?? DateTime.now());
     final homeBase = home ?? HomeBase.none;
@@ -274,6 +283,7 @@ class PresenceRecord {
       totals: totals,
       places: places,
       includeWork: includeWork,
+      incomplete: incomplete,
       home:
           scope == null || homeBase.periods.any((p) => scope.contains(p.place))
               ? homeBase
@@ -391,6 +401,19 @@ class PresenceRecord {
   //     À LA FIN, afin qu'une importation de tableur existante continue de
   //     fonctionner (EXP-4), puis les jours travaillés seulement s'ils sont
   //     choisis pour cet export (WRK-8).
+  // EN: The "not advice" line of both CSV files, in English like their headers. The
+  //     warning joins this same line, so no row moves for an existing import.
+  // FR: La ligne « pas un conseil » des deux fichiers CSV, en anglais comme leurs
+  //     en-têtes. L'avertissement rejoint cette même ligne : aucune ligne ne se
+  //     décale pour une importation existante.
+  String get _csvNotice => [
+        'This is a personal record, not advice. '
+            'Verify your situation with a qualified professional.',
+        if (incomplete)
+          'This record may be incomplete: some saved stays or day visits could '
+              'not be read by the app and are not included.',
+      ].join(' ');
+
   String toCsv() {
     final rows = <List<String>>[
       [
@@ -401,10 +424,7 @@ class PresenceRecord {
                 : '${AppIdentity.name} — Presence Record: '
                     '${_english(scope!)}',
       ],
-      [
-        'This is a personal record, not advice. '
-            'Verify your situation with a qualified professional.',
-      ],
+      [_csvNotice],
       ['As of', _iso(asOf)],
       <String>[],
       [
@@ -604,10 +624,7 @@ class PresenceRecord {
         '${AppIdentity.name} — Day-by-day ledger'
             '${scope == null ? '' : ': ${_english(scope!)}'}',
       ],
-      [
-        'This is a personal record, not advice. '
-            'Verify your situation with a qualified professional.',
-      ],
+      [_csvNotice],
       ['As of', _iso(asOf)],
       <String>[],
       [

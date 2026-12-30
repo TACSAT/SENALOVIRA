@@ -518,6 +518,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your change could not be saved on this device.';
 
   @override
+  String get missingRecordsTitle =>
+      'Some records are missing from these figures';
+
+  @override
+  String get missingRecordsUnreadable =>
+      'Some saved stays or day visits could not be read, so they are not shown or counted, and totals may be too low. The original is kept on this device. Compare your list with your own papers and add what is missing.';
+
+  @override
+  String missingRecordsNewer(String appName) {
+    return 'Some of your data was saved by a newer version of $appName, so it is not shown or counted here, and totals may be too low. Please update the app.';
+  }
+
+  @override
+  String get missingRecordsChecked => 'I have checked my records';
+
+  @override
+  String get missingRecordsConfirmTitle => 'Hide this warning?';
+
+  @override
+  String get missingRecordsConfirmBody =>
+      'Only do this once your list is complete. Totals and exported files will no longer say that records may be missing. The original that could not be read stays on this device.';
+
+  @override
+  String get missingRecordsHide => 'Hide the warning';
+
+  @override
+  String get recordIncomplete =>
+      'This record may be incomplete: some saved stays or day visits could not be read by the app and are not included.';
+
+  @override
   String get storageProblemTitle => 'Some saved data could not be read';
 
   @override

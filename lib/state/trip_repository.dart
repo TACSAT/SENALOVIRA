@@ -92,6 +92,32 @@ class TripRepository extends ChangeNotifier {
     _visits.addAll(_storage.loadVisits());
   }
 
+  // EN: Whether stays or visits are missing from every figure built on this list.
+  // FR: Si des séjours ou des visites manquent à chaque chiffre fondé sur cette
+  //     liste.
+  StorageLoadProblem get recordsProblem => _storage.recordsProblem;
+
+  // EN: The user says their records are complete again. Damaged text still in place
+  //     is first set aside by an ordinary save, so it is kept and the next launch
+  //     reads a clean list. Data from a newer version cannot be declared complete:
+  //     only an update can read it. Same queue as every other change.
+  // FR: L'utilisateur dit que ses données sont de nouveau complètes. Un texte abîmé
+  //     encore en place est d'abord mis de côté par un enregistrement ordinaire : il
+  //     est donc gardé, et le lancement suivant lit une liste saine. Des données
+  //     d'une version plus récente ne peuvent pas être déclarées complètes : seule
+  //     une mise à jour peut les lire. Même file que tout autre changement.
+  Future<void> confirmRecordsChecked() {
+    final result = _tail.then((_) async {
+      if (recordsProblem != StorageLoadProblem.unreadable) return;
+      if (_storage.tripsPending) await _storage.saveTrips(List.of(_trips));
+      if (_storage.visitsPending) await _storage.saveVisits(List.of(_visits));
+      await _storage.setMissingRecordsChecked();
+      notifyListeners();
+    });
+    _tail = result.catchError((Object _) {});
+    return result;
+  }
+
   // EN: Day visits, newest first, unmodifiable (same contract as [trips]).
   // FR: Visites d'un jour, de la plus récente à la plus ancienne, non
   //     modifiables (même contrat que [trips]).
