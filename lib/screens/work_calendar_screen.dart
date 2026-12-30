@@ -162,8 +162,6 @@ class _Month extends StatelessWidget {
             crossAxisCount: 7,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 4,
-            crossAxisSpacing: 4,
             children: cells,
           ),
         ],
@@ -188,37 +186,58 @@ class _Month extends StatelessWidget {
       button: true,
       toggled: worked,
       label: label,
+      // EN: Repeated here because excludeSemantics hides the InkWell's own action,
+      //     and a screen reader could then hear the day but not change it.
+      // FR: Répété ici car excludeSemantics masque l'action de l'InkWell : un lecteur
+      //     d'écran annoncerait alors le jour sans pouvoir le changer.
+      onTap: () => onToggle(day),
       excludeSemantics: true,
+      // EN: The gap between days lies inside each day's touch area, so a tap beside
+      //     a circle still counts and the target is as large as the width allows.
+      // FR: L'espace entre les jours fait partie de la zone tactile de chacun : un
+      //     toucher à côté d'un cercle compte aussi, et la cible est aussi grande que
+      //     la largeur le permet.
       child: Material(
-        color: worked ? scheme.primaryContainer : Colors.transparent,
-        shape: CircleBorder(
-          side: BorderSide(color: worked ? scheme.primary : scheme.outline),
-        ),
+        type: MaterialType.transparency,
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: () => onToggle(day),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '${day.day}',
-                    style: TextStyle(
-                      color:
-                          worked ? scheme.onPrimaryContainer : scheme.onSurface,
-                      fontWeight: worked ? FontWeight.bold : null,
-                    ),
+          child: Padding(
+            padding: const EdgeInsets.all(2),
+            child: Ink(
+              decoration: ShapeDecoration(
+                color: worked ? scheme.primaryContainer : null,
+                shape: CircleBorder(
+                  side: BorderSide(
+                    color: worked ? scheme.primary : scheme.outline,
                   ),
-                  if (worked)
-                    Icon(
-                      Icons.check,
-                      size: 12,
-                      color: scheme.onPrimaryContainer,
-                    ),
-                ],
+                ),
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${day.day}',
+                        style: TextStyle(
+                          color: worked
+                              ? scheme.onPrimaryContainer
+                              : scheme.onSurface,
+                          fontWeight: worked ? FontWeight.bold : null,
+                        ),
+                      ),
+                      if (worked)
+                        Icon(
+                          Icons.check,
+                          size: 12,
+                          color: scheme.onPrimaryContainer,
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
