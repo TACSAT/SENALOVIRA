@@ -2161,7 +2161,7 @@ abstract class AppLocalizations {
   /// Heading above the export formats.
   ///
   /// In en, this message translates to:
-  /// **'Share or print'**
+  /// **'Format'**
   String get exportFormatsHeading;
 
   /// Export the day-by-day ledger (EXP-5).
@@ -2421,6 +2421,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The time you chose for this reminder has passed.'**
   String get alertDeliveryPassed;
+
+  /// Button on the export screen: opens the phone's share sheet with the chosen format.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get exportShare;
+
+  /// Export preview: the record carries day totals.
+  ///
+  /// In en, this message translates to:
+  /// **'Day totals: this calendar year, the last 365 days and last calendar year'**
+  String get exportPreviewTotals;
+
+  /// Export preview, only when days worked are added: stays whose purpose or job is written.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The purpose, job or contract of 1 stay} other{The purpose, job or contract of {count} stays}}'**
+  String exportPreviewWorkDetails(int count);
+
+  /// Export preview of the day-by-day file: its fixed period.
+  ///
+  /// In en, this message translates to:
+  /// **'Every date from {from} to {to}'**
+  String exportPreviewEveryDate(String from, String to);
+
+  /// Export preview of the day-by-day file.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No day with a recorded place} =1{1 day with a recorded place} other{{count} days with a recorded place}}'**
+  String exportPreviewRecordedDays(int count);
+
+  /// Export preview of the day-by-day file.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day assumed at home} other{{count} days assumed at home}}'**
+  String exportPreviewAssumedDays(int count);
+
+  /// Export preview of the day-by-day file.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day marked as not recorded} other{{count} days marked as not recorded}}'**
+  String exportPreviewNotRecordedDays(int count);
+
+  /// Export preview of the day-by-day file: what it never holds.
+  ///
+  /// In en, this message translates to:
+  /// **'Not included: planned stays and visits, names, notes and crossing details'**
+  String get exportPreviewLedgerLeavesOut;
 }
 
 class _AppLocalizationsDelegate

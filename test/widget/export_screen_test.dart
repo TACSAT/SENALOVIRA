@@ -108,4 +108,52 @@ void main() {
       reason: 'never remembered',
     );
   });
+
+  // EN: Issue #43: the preview is of the chosen file, whatever is changed around it.
+  // FR: Issue n° 43 : l'aperçu est celui du fichier choisi, quoi qu'on change autour.
+  testWidgets('the preview follows the format', (tester) async {
+    await _start(tester, work: true);
+    final year = DateTime.now().year;
+    expect(
+      find.text('Dates: January 5, 2026 to June 1, 2026'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Day-by-day ledger (CSV)'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Every date from January 1, ${year - 2} to '),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Dates: '), findsNothing);
+    expect(find.text('Notes from 1 stay'), findsNothing);
+    expect(find.textContaining('Not included: planned stays'), findsOneWidget);
+    expect(find.text('Places: Canada, United States'), findsOneWidget);
+    expect(find.text('Days worked: not included'), findsOneWidget);
+
+    // EN: Still the ledger's preview after the scope and the work choice change.
+    // FR: Toujours l'aperçu du registre après un changement de portée et de travail.
+    await tester.tap(find.text('United States only'));
+    await tester.tap(find.text('Add days worked to this export'));
+    await tester.pumpAndSettle();
+    expect(find.text('Places: United States'), findsOneWidget);
+    expect(find.text('Days worked: included'), findsOneWidget);
+    expect(find.textContaining('Every date from'), findsOneWidget);
+
+    await tester.tap(find.text('Spreadsheet (CSV)'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 stay'), findsOneWidget);
+    expect(find.textContaining('Every date from'), findsNothing);
+  });
+
+  testWidgets('choosing a format sends nothing; the button names the action',
+      (tester) async {
+    await _start(tester, work: false);
+    expect(find.widgetWithText(FilledButton, 'Share'), findsOneWidget);
+    await tester.tap(find.text('Print'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(FilledButton, 'Print'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Share'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -343,7 +343,7 @@
   "exportPreviewWorkYes": "Días trabajados: incluidos",
   "exportPreviewWorkNo": "Días trabajados: no incluidos",
   "exportPreviewHome": "Días supuestos en casa: incluidos, se muestran aparte",
-  "exportFormatsHeading": "Compartir o imprimir",
+  "exportFormatsHeading": "Formato",
   "exportAsLedger": "Registro día por día (CSV)",
   "referenceHowTitle": "Cómo cuenta la app",
   "referenceHowBody": "Cada estancia es en un solo lugar: un país, con provincia, territorio o estado si lo desea. Normalmente, una fecha cuenta en un lugar si usted estuvo allí en cualquier parte del día, así que el día en que cruza una frontera cuenta en los dos lugares. Para cualquier lugar puede elegir el fin del día. Los días sin estancia aparecen sin registrar, o como supuestos en casa si indicó su casa. {appName} no aplica ninguna exclusión (tránsito, traslados diarios al trabajo, atención médica ni ninguna otra): dependen de circunstancias que la app no conoce.",
@@ -387,5 +387,14 @@
   "alertDeliveryBlocked": "Este recordatorio no puede llegar: su teléfono no permite las notificaciones de {appName}. Permítalas en la configuración del teléfono, o desactive y vuelva a activar esta alerta.",
   "alertDeliveryFailed": "Recordatorio no programado: el teléfono no lo aceptó. La app lo intenta de nuevo cada vez que usted la abre.",
   "alertDeliveryWaiting": "Recordatorio en espera: solo se pueden programar los próximos {count} a la vez. Abra la app después de que llegue uno anterior para programar más.",
-  "alertDeliveryPassed": "La hora que eligió para este recordatorio ya pasó."
+  "alertDeliveryPassed": "La hora que eligió para este recordatorio ya pasó.",
+
+  "exportShare": "Compartir",
+  "exportPreviewTotals": "Totales de días: este año calendario, los últimos 365 días y el año calendario anterior",
+  "exportPreviewWorkDetails": "{count, plural, =1{El motivo, el trabajo o el contrato de 1 estancia} other{El motivo, el trabajo o el contrato de {count} estancias}}",
+  "exportPreviewEveryDate": "Cada fecha del {from} al {to}",
+  "exportPreviewRecordedDays": "{count, plural, =0{Ningún día con un lugar registrado} =1{1 día con un lugar registrado} other{{count} días con un lugar registrado}}",
+  "exportPreviewAssumedDays": "{count, plural, =1{1 día supuesto en casa} other{{count} días supuestos en casa}}",
+  "exportPreviewNotRecordedDays": "{count, plural, =1{1 día marcado como no registrado} other{{count} días marcados como no registrados}}",
+  "exportPreviewLedgerLeavesOut": "No se incluyen: estancias y visitas planeadas, nombres, notas ni detalles de cruce"
 }

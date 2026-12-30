@@ -743,7 +743,7 @@
   "exportPreviewWorkYes": "Jours travaillés : inclus",
   "exportPreviewWorkNo": "Jours travaillés : non inclus",
   "exportPreviewHome": "Jours présumés au domicile : inclus, affichés à part",
-  "exportFormatsHeading": "Partager ou imprimer",
+  "exportFormatsHeading": "Format",
   "exportAsLedger": "Registre jour par jour (CSV)",
 
   "referenceHowTitle": "Comment l'application compte",
@@ -792,5 +792,14 @@
   "alertDeliveryBlocked": "Ce rappel ne peut pas arriver : votre téléphone n'autorise pas les notifications de {appName}. Autorisez-les dans les réglages du téléphone, ou désactivez puis réactivez cette alerte.",
   "alertDeliveryFailed": "Rappel non planifié : le téléphone ne l'a pas accepté. L'appli réessaie à chaque ouverture.",
   "alertDeliveryWaiting": "Rappel en attente : seuls les {count} prochains peuvent être planifiés à la fois. Ouvrez l'appli après l'arrivée d'un rappel plus proche pour en planifier d'autres.",
-  "alertDeliveryPassed": "L'heure choisie pour ce rappel est passée."
+  "alertDeliveryPassed": "L'heure choisie pour ce rappel est passée.",
+
+  "exportShare": "Partager",
+  "exportPreviewTotals": "Totaux de jours : cette année civile, les 365 derniers jours et l'année civile précédente",
+  "exportPreviewWorkDetails": "{count, plural, =0{Aucun but, emploi ou contrat} =1{Le but, l'emploi ou le contrat d'un séjour} other{Le but, l'emploi ou le contrat de {count} séjours}}",
+  "exportPreviewEveryDate": "Chaque date du {from} au {to}",
+  "exportPreviewRecordedDays": "{count, plural, =0{Aucun jour avec un lieu enregistré} =1{1 jour avec un lieu enregistré} other{{count} jours avec un lieu enregistré}}",
+  "exportPreviewAssumedDays": "{count, plural, =0{Aucun jour présumé au domicile} =1{1 jour présumé au domicile} other{{count} jours présumés au domicile}}",
+  "exportPreviewNotRecordedDays": "{count, plural, =0{Aucun jour marqué non enregistré} =1{1 jour marqué non enregistré} other{{count} jours marqués non enregistrés}}",
+  "exportPreviewLedgerLeavesOut": "Non inclus : séjours et visites planifiés, noms, notes et détails de passage"
 }
