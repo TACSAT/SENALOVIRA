@@ -27,6 +27,8 @@
 //       d'autres dates et contient d'autres détails que le reste.
 //     Ensuite seulement le bouton qui partage ou imprime.
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -43,8 +45,26 @@ import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/presence_settings.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
+// EN: Creates and hands over one export; see RecordExporter.deliver.
+// FR: Crée et remet un export ; voir RecordExporter.deliver.
+typedef DeliverExport = Future<void> Function(
+  PresenceRecord record,
+  ExportFormat format, {
+  required AppLocalizations strings,
+  required Rect origin,
+});
+
+// EN: Why an export failed, as far as it changes what the user can do about it.
+// FR: Pourquoi un export a échoué, dans la mesure où cela change ce que l'utilisateur peut
+//     y faire.
+enum _Failure { storageFull, other }
+
 class ExportScreen extends StatefulWidget {
-  const ExportScreen({super.key});
+  // EN: Injected so tests can make an export fail or succeed without a phone.
+  // FR: Injecté pour que les tests fassent échouer ou réussir un export sans téléphone.
+  final DeliverExport deliver;
+
+  const ExportScreen({super.key, this.deliver = RecordExporter.deliver});
 
   @override
   State<ExportScreen> createState() => _ExportScreenState();
@@ -66,6 +86,18 @@ class _ExportScreenState extends State<ExportScreen> {
   // FR: Le PDF d'abord : c'est la fiche que l'on remet.
   ExportFormat _format = ExportFormat.pdf;
   bool _busy = false;
+
+  // EN: The last attempt's failure, shown until the user tries again or changes a choice:
+  //     it speaks of an export as it was chosen then.
+  // FR: L'échec du dernier essai, affiché jusqu'à un nouvel essai ou un changement de choix :
+  //     il parle d'un export tel qu'il était choisi alors.
+  _Failure? _failure;
+  final _failureKey = GlobalKey();
+
+  void _choose(VoidCallback change) => setState(() {
+        change();
+        _failure = null;
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +146,7 @@ class _ExportScreenState extends State<ExportScreen> {
           ),
           RadioGroup<String>(
             groupValue: _scope?.code ?? '',
-            onChanged: (code) => setState(
+            onChanged: (code) => _choose(
               () => _scope =
                   code == null || code.isEmpty ? null : Place.parse(code),
             ),
@@ -142,7 +174,7 @@ class _ExportScreenState extends State<ExportScreen> {
               title: Text(strings.exportIncludeWork),
               subtitle: Text(strings.exportIncludeWorkHelper),
               value: _includeWork,
-              onChanged: (v) => setState(() => _includeWork = v),
+              onChanged: (v) => _choose(() => _includeWork = v),
             ),
           const SizedBox(height: 8),
           SectionHeading(
@@ -151,7 +183,7 @@ class _ExportScreenState extends State<ExportScreen> {
           ),
           RadioGroup<ExportFormat>(
             groupValue: _format,
-            onChanged: (f) => setState(() => _format = f ?? _format),
+            onChanged: (f) => _choose(() => _format = f ?? _format),
             child: Column(
               children: [
                 for (final (format, icon, label) in [
@@ -214,6 +246,28 @@ class _ExportScreenState extends State<ExportScreen> {
                   : () => _export(button, record, _format),
             ),
           ),
+          if (_failure case final failure?) ...[
+            const SizedBox(height: 16),
+            _FailureCard(
+              key: _failureKey,
+              failure: failure,
+              // EN: The plain text holds what the PDF holds and needs neither drawing nor
+              //     a printer. The two CSV files have no such stand-in.
+              // FR: Le texte brut contient ce que contient le PDF et n'exige ni dessin ni
+              //     imprimante. Les deux fichiers CSV n'ont pas de tel remplaçant.
+              onPlainText: switch (_format) {
+                ExportFormat.pdf ||
+                ExportFormat.image ||
+                ExportFormat.print =>
+                  (context) => _export(context, record, ExportFormat.text),
+                ExportFormat.text ||
+                ExportFormat.csv ||
+                ExportFormat.ledger =>
+                  null,
+              },
+              onRetry: (context) => _export(context, record, _format),
+            ),
+          ],
         ],
       ),
     );
@@ -225,56 +279,111 @@ class _ExportScreenState extends State<ExportScreen> {
     ExportFormat format,
   ) async {
     final strings = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final localeName = strings.localeName;
     // EN: The share sheet points at the button on tablets.
     // FR: La feuille de partage pointe vers le bouton sur tablette.
     final box = button.findRenderObject();
     final origin = box is RenderBox && box.hasSize
         ? box.localToGlobal(Offset.zero) & box.size
         : const Rect.fromLTWH(0, 0, 1, 1);
-    setState(() => _busy = true);
+    // EN: The format shown stays the one being sent, also when the plain text stands in.
+    // FR: Le format affiché reste celui envoyé, même quand le texte brut le remplace.
+    setState(() {
+      _busy = true;
+      _failure = null;
+      _format = format;
+    });
     try {
-      switch (format) {
-        case ExportFormat.pdf:
-          await RecordExporter.sharePdf(
-            record,
-            strings: strings,
-            localeName: localeName,
-            origin: origin,
-          );
-        case ExportFormat.text:
-          await RecordExporter.shareText(
-            record,
-            strings: strings,
-            localeName: localeName,
-            origin: origin,
-          );
-        case ExportFormat.image:
-          await RecordExporter.shareImage(
-            record,
-            strings: strings,
-            localeName: localeName,
-            origin: origin,
-          );
-        case ExportFormat.csv:
-          await RecordExporter.shareCsv(record, origin: origin);
-        case ExportFormat.ledger:
-          await RecordExporter.shareLedgerCsv(record, origin: origin);
-        case ExportFormat.print:
-          await RecordExporter.printRecord(
-            record,
-            strings: strings,
-            localeName: localeName,
-          );
-      }
+      await widget.deliver(record, format, strings: strings, origin: origin);
     } catch (e) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(strings.exportError(e.toString()))),
-      );
+      // EN: Only the kind of error, and only in the log: its text may name files, and says
+      //     nothing useful to the user (NFR-5, issue #43).
+      // FR: Seulement le genre d'erreur, et seulement au journal : son texte peut nommer des
+      //     fichiers et ne dit rien d'utile à l'utilisateur (NFR-5, issue n° 43).
+      debugPrint('[ExportScreen] Export failed: ${e.runtimeType}');
+      if (mounted) setState(() => _failure = _kindOf(e));
+      _showFailure();
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  // EN: 28 is ENOSPC, "no space left on device", on both iOS and Android.
+  // FR: 28 est ENOSPC, « plus d'espace sur l'appareil », sur iOS comme sur Android.
+  static _Failure _kindOf(Object error) =>
+      error is FileSystemException && error.osError?.errorCode == 28
+          ? _Failure.storageFull
+          : _Failure.other;
+
+  // EN: The message opens below the button, often below the screen: bring it into view.
+  // FR: Le message s'ouvre sous le bouton, souvent sous l'écran : l'amener à la vue.
+  void _showFailure() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final card = _failureKey.currentContext;
+      if (card != null) Scrollable.ensureVisible(card, alignment: 1);
+    });
+  }
+}
+
+// EN: What went wrong and what to do now, in words. It stays on screen, unlike a passing
+//     message, and is a live region, so a screen reader says it at once.
+// FR: Ce qui n'a pas marché et quoi faire, en mots. Il reste à l'écran, contrairement à un
+//     message passager, et c'est une région active : un lecteur d'écran le dit aussitôt.
+class _FailureCard extends StatelessWidget {
+  final _Failure failure;
+  final void Function(BuildContext button) onRetry;
+  final void Function(BuildContext button)? onPlainText;
+
+  const _FailureCard({
+    super.key,
+    required this.failure,
+    required this.onRetry,
+    required this.onPlainText,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    final plainText = onPlainText;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              container: true,
+              liveRegion: true,
+              child: Text(
+                [
+                  switch (failure) {
+                    _Failure.storageFull => strings.exportFailedStorage,
+                    _Failure.other => strings.exportFailed,
+                  },
+                  if (plainText != null) strings.exportFailedPlainText,
+                ].join(' '),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Builder(
+              builder: (button) => OutlinedButton(
+                onPressed: () => onRetry(button),
+                child: Text(strings.exportRetry),
+              ),
+            ),
+            if (plainText != null) ...[
+              const SizedBox(height: 8),
+              Builder(
+                builder: (button) => OutlinedButton(
+                  onPressed: () => plainText(button),
+                  child: Text(strings.exportSharePlainText),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }
 

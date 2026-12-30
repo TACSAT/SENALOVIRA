@@ -545,8 +545,8 @@ checked against the code and the requirements above. Sizes: S (small), M (medium
 | R5 | Remove leftover export files at launch, and when creating a file fails | `PRIVACY.md` says the copy is deleted once sharing ends; one left by a failure stays until the next export | S |
 | ✅ R6 (with D1) | Say in `PRIVACY.md` that a recovery copy of unreadable records can outlast deletion in the app, until uninstall | The policy does not mention these copies | S |
 | ✅ R7 (PR #48) | "Reached as of today" counts recorded days only; a forecast that depends on plans says so, and points out past plans not yet confirmed (#42) | NFR-4. Today a plan nobody confirmed can make a target look reached | M |
-| ✅ R8 | The export preview matches the chosen format, above all the day-by-day file, which covers fixed dates and leaves out notes and crossing details (#43) | EXP-6. The preview describes the saved stays whatever the format | S to M |
-| R9 | Export errors in plain words, with a retry or the plain-text file, never the raw error text (#43) | NFR-5 | S |
+| ✅ R8 (PR #54) | The export preview matches the chosen format, above all the day-by-day file, which covers fixed dates and leaves out notes and crossing details (#43) | EXP-6. The preview describes the saved stays whatever the format | S to M |
+| ✅ R9 | Export errors in plain words, with a retry or the plain-text file, never the raw error text (#43) | NFR-5 | S |
 | ✅ R10 (PR #47) | A new actual stay or visit starts on the last recorded place, never on a planned one (#44) | NFR-4. A future plan can fill in the wrong place today | S |
 | ✅ R11 (PR #50) | Edit a day visit in place: its date, place and worked mark, or confirm a planned one, keeping the original if the save fails (#42) | The alert list asks people to mark past plans as actual, and a visit can only be deleted and entered again today | M |
 | ✅ | Screen readers can open regions and mark work days | FR-21. Merged 2026-12-29 (PR #41) | S |

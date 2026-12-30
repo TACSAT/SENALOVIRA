@@ -302,11 +302,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportPrint => 'Print';
 
   @override
-  String exportError(String reason) {
-    return 'Could not create the export: $reason';
-  }
-
-  @override
   String get exportEmpty =>
       'Add a trip first — there is nothing to export yet.';
 
@@ -1662,4 +1657,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get exportPreviewLedgerLeavesOut =>
       'Not included: planned stays and visits, names, notes and crossing details';
+
+  @override
+  String get exportFailed =>
+      'The export did not work. Your records are not affected.';
+
+  @override
+  String get exportFailedStorage =>
+      'The export did not work: the phone has no free space left. Your records are not affected. Free some space, then try again.';
+
+  @override
+  String get exportFailedPlainText =>
+      'You can also share the record as plain text: it holds the same information.';
+
+  @override
+  String get exportRetry => 'Try again';
+
+  @override
+  String get exportSharePlainText => 'Share as plain text';
 }

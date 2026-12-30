@@ -36,6 +36,7 @@ import 'package:snowbird_in_usa_tracker/screens/trip_edit_screen.dart'
     show purposeName;
 import 'package:snowbird_in_usa_tracker/config/app_identity.dart';
 import 'package:snowbird_in_usa_tracker/l10n/app_localizations.dart';
+import 'package:snowbird_in_usa_tracker/logic/export_contents.dart';
 import 'package:snowbird_in_usa_tracker/logic/presence_record.dart';
 import 'package:snowbird_in_usa_tracker/models/trip.dart';
 import 'package:snowbird_in_usa_tracker/services/record_fonts.dart';
@@ -56,6 +57,43 @@ abstract final class RecordExporter {
       : record.scope == null
           ? 'presence-record'
           : 'presence-record-${record.scope!.code.toLowerCase()}';
+
+  // EN: Create the record in [format] and hand it to the share sheet or the printer.
+  //     Any failure is thrown to the caller, which words it for the user.
+  // FR: Créer la fiche au [format] choisi et la remettre à la feuille de partage ou à
+  //     l'imprimante. Tout échec est lancé à l'appelant, qui le formule pour l'utilisateur.
+  static Future<void> deliver(
+    PresenceRecord record,
+    ExportFormat format, {
+    required AppLocalizations strings,
+    required Rect origin,
+  }) {
+    final localeName = strings.localeName;
+    return switch (format) {
+      ExportFormat.pdf => sharePdf(
+          record,
+          strings: strings,
+          localeName: localeName,
+          origin: origin,
+        ),
+      ExportFormat.text => shareText(
+          record,
+          strings: strings,
+          localeName: localeName,
+          origin: origin,
+        ),
+      ExportFormat.image => shareImage(
+          record,
+          strings: strings,
+          localeName: localeName,
+          origin: origin,
+        ),
+      ExportFormat.csv => shareCsv(record, origin: origin),
+      ExportFormat.ledger => shareLedgerCsv(record, origin: origin),
+      ExportFormat.print =>
+        printRecord(record, strings: strings, localeName: localeName),
+    };
+  }
 
   // EN: Build the PDF document bytes. Pure formatting — takes the already-computed
   //     record plus the active locale for date/label localisation.

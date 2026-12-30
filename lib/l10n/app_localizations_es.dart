@@ -305,11 +305,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exportPrint => 'Imprimir';
 
   @override
-  String exportError(String reason) {
-    return 'No se pudo crear la exportación: $reason';
-  }
-
-  @override
   String get exportEmpty =>
       'Primero agregue una estancia: todavía no hay nada que exportar.';
 
@@ -1672,4 +1667,22 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get exportPreviewLedgerLeavesOut =>
       'No se incluyen: estancias y visitas planeadas, nombres, notas ni detalles de cruce';
+
+  @override
+  String get exportFailed =>
+      'La exportación no funcionó. Sus datos no se vieron afectados.';
+
+  @override
+  String get exportFailedStorage =>
+      'La exportación no funcionó: el teléfono no tiene espacio libre. Sus datos no se vieron afectados. Libere espacio e inténtelo de nuevo.';
+
+  @override
+  String get exportFailedPlainText =>
+      'También puede compartir el registro como texto simple: contiene la misma información.';
+
+  @override
+  String get exportRetry => 'Intentar de nuevo';
+
+  @override
+  String get exportSharePlainText => 'Compartir como texto simple';
 }
