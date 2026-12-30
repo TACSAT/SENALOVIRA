@@ -592,12 +592,6 @@ abstract class AppLocalizations {
   /// **'Print'**
   String get exportPrint;
 
-  /// Snack bar shown when export fails.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not create the export: {reason}'**
-  String exportError(String reason);
-
   /// Shown when the user tries to export with no trips.
   ///
   /// In en, this message translates to:
@@ -2469,6 +2463,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not included: planned stays and visits, names, notes and crossing details'**
   String get exportPreviewLedgerLeavesOut;
+
+  /// Shown on the export screen after any failure, with a Try again button. Never add technical details.
+  ///
+  /// In en, this message translates to:
+  /// **'The export did not work. Your records are not affected.'**
+  String get exportFailed;
+
+  /// Shown when the phone's storage is full.
+  ///
+  /// In en, this message translates to:
+  /// **'The export did not work: the phone has no free space left. Your records are not affected. Free some space, then try again.'**
+  String get exportFailedStorage;
+
+  /// Follows either message when a PDF, image or print failed.
+  ///
+  /// In en, this message translates to:
+  /// **'You can also share the record as plain text: it holds the same information.'**
+  String get exportFailedPlainText;
+
+  /// Button: repeat the same export.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get exportRetry;
+
+  /// Button: share the plain-text record instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as plain text'**
+  String get exportSharePlainText;
 }
 
 class _AppLocalizationsDelegate

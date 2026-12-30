@@ -230,13 +230,6 @@
 
   "exportPrint": "Imprimer",
 
-  "exportError": "Impossible de créer l'export : {reason}",
-  "@exportError": {
-    "placeholders": {
-      "reason": { "type": "String" }
-    }
-  },
-
   "exportEmpty": "Ajoutez d'abord un séjour — il n'y a encore rien à exporter.",
 
   "recordHeading": "Fiche de présence aux États-Unis",
@@ -801,5 +794,11 @@
   "exportPreviewRecordedDays": "{count, plural, =0{Aucun jour avec un lieu enregistré} =1{1 jour avec un lieu enregistré} other{{count} jours avec un lieu enregistré}}",
   "exportPreviewAssumedDays": "{count, plural, =0{Aucun jour présumé au domicile} =1{1 jour présumé au domicile} other{{count} jours présumés au domicile}}",
   "exportPreviewNotRecordedDays": "{count, plural, =0{Aucun jour marqué non enregistré} =1{1 jour marqué non enregistré} other{{count} jours marqués non enregistrés}}",
-  "exportPreviewLedgerLeavesOut": "Non inclus : séjours et visites planifiés, noms, notes et détails de passage"
+  "exportPreviewLedgerLeavesOut": "Non inclus : séjours et visites planifiés, noms, notes et détails de passage",
+
+  "exportFailed": "L'export n'a pas fonctionné. Vos données ne sont pas touchées.",
+  "exportFailedStorage": "L'export n'a pas fonctionné : le téléphone n'a plus d'espace libre. Vos données ne sont pas touchées. Libérez de l'espace, puis réessayez.",
+  "exportFailedPlainText": "Vous pouvez aussi partager la fiche en texte brut : elle contient les mêmes renseignements.",
+  "exportRetry": "Réessayer",
+  "exportSharePlainText": "Partager en texte brut"
 }

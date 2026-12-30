@@ -312,14 +312,6 @@
   "exportPrint": "Print",
   "@exportPrint": { "description": "Export option: open the system print dialog." },
 
-  "exportError": "Could not create the export: {reason}",
-  "@exportError": {
-    "description": "Snack bar shown when export fails.",
-    "placeholders": {
-      "reason": { "type": "String" }
-    }
-  },
-
   "exportEmpty": "Add a trip first — there is nothing to export yet.",
   "@exportEmpty": { "description": "Shown when the user tries to export with no trips." },
 
@@ -1166,5 +1158,16 @@
   "exportPreviewNotRecordedDays": "{count, plural, =1{1 day marked as not recorded} other{{count} days marked as not recorded}}",
   "@exportPreviewNotRecordedDays": {"description": "Export preview of the day-by-day file.", "placeholders": {"count": {"type": "int"}}},
   "exportPreviewLedgerLeavesOut": "Not included: planned stays and visits, names, notes and crossing details",
-  "@exportPreviewLedgerLeavesOut": {"description": "Export preview of the day-by-day file: what it never holds."}
+  "@exportPreviewLedgerLeavesOut": {"description": "Export preview of the day-by-day file: what it never holds."},
+
+  "exportFailed": "The export did not work. Your records are not affected.",
+  "@exportFailed": {"description": "Shown on the export screen after any failure, with a Try again button. Never add technical details."},
+  "exportFailedStorage": "The export did not work: the phone has no free space left. Your records are not affected. Free some space, then try again.",
+  "@exportFailedStorage": {"description": "Shown when the phone's storage is full."},
+  "exportFailedPlainText": "You can also share the record as plain text: it holds the same information.",
+  "@exportFailedPlainText": {"description": "Follows either message when a PDF, image or print failed."},
+  "exportRetry": "Try again",
+  "@exportRetry": {"description": "Button: repeat the same export."},
+  "exportSharePlainText": "Share as plain text",
+  "@exportSharePlainText": {"description": "Button: share the plain-text record instead."}
 }

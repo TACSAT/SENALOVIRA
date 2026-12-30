@@ -82,7 +82,6 @@
   "exportAsImage": "Imagen (PNG)",
   "exportAsCsv": "Hoja de cálculo (CSV)",
   "exportPrint": "Imprimir",
-  "exportError": "No se pudo crear la exportación: {reason}",
   "exportEmpty": "Primero agregue una estancia: todavía no hay nada que exportar.",
   "recordHeading": "Registro de presencia en Estados Unidos",
   "recordAsOf": "Al {date}",
@@ -396,5 +395,11 @@
   "exportPreviewRecordedDays": "{count, plural, =0{Ningún día con un lugar registrado} =1{1 día con un lugar registrado} other{{count} días con un lugar registrado}}",
   "exportPreviewAssumedDays": "{count, plural, =1{1 día supuesto en casa} other{{count} días supuestos en casa}}",
   "exportPreviewNotRecordedDays": "{count, plural, =1{1 día marcado como no registrado} other{{count} días marcados como no registrados}}",
-  "exportPreviewLedgerLeavesOut": "No se incluyen: estancias y visitas planeadas, nombres, notas ni detalles de cruce"
+  "exportPreviewLedgerLeavesOut": "No se incluyen: estancias y visitas planeadas, nombres, notas ni detalles de cruce",
+
+  "exportFailed": "La exportación no funcionó. Sus datos no se vieron afectados.",
+  "exportFailedStorage": "La exportación no funcionó: el teléfono no tiene espacio libre. Sus datos no se vieron afectados. Libere espacio e inténtelo de nuevo.",
+  "exportFailedPlainText": "También puede compartir el registro como texto simple: contiene la misma información.",
+  "exportRetry": "Intentar de nuevo",
+  "exportSharePlainText": "Compartir como texto simple"
 }
