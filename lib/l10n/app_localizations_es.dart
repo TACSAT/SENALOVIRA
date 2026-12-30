@@ -942,6 +942,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Una visita de un día es una parte del día en otro lugar, sin mudarse allí: trabajo, compras o una cita. Cuenta como un día de presencia en ese lugar, sin registrar una estancia de ida y otra de vuelta.';
 
   @override
+  String get editVisit => 'Editar visita de un día';
+
+  @override
+  String deleteVisitConfirm(String date, String place) {
+    return '¿Eliminar la visita de un día del $date: $place? Esta acción no se puede deshacer.';
+  }
+
+  @override
   String get visitsEmpty => 'No hay visitas de un día registradas.';
 
   @override

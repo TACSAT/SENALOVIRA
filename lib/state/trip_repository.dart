@@ -377,12 +377,34 @@ class TripRepository extends ChangeNotifier {
         if (current.length >= InputLimits.maxVisits) {
           throw const TripValidationException(TripProblem.tooMany);
         }
-        if (visit.status == TripStatus.actual &&
-            visit.date.isAfter(_dateOnly(_now()))) {
-          throw const TripValidationException(TripProblem.futureArrival);
-        }
+        _validateVisit(visit);
         return [...current, visit];
       });
+
+  // EN: Correct a visit in place, matched by ID, in ONE saved step: a refused write
+  //     leaves the original as it was, and there is never a second copy (issue #42).
+  //     As for stays, the date is checked only when the date or status changes, and
+  //     a stale ID is a silent no-op.
+  // FR: Corriger une visite sur place, par ID, en UNE seule étape enregistrée : une
+  //     écriture refusée laisse l'original tel quel, et il n'y a jamais de seconde
+  //     copie (issue n° 42). Comme pour les séjours, la date n'est vérifiée que si
+  //     la date ou le statut change, et un ID périmé est sans effet.
+  Future<void> updateVisit(DayVisit updated) => _mutateVisits((current) {
+        final index = current.indexWhere((v) => v.id == updated.id);
+        if (index == -1) return null;
+        final old = current[index];
+        if (old.date != updated.date || old.status != updated.status) {
+          _validateVisit(updated);
+        }
+        return [...current]..[index] = updated;
+      });
+
+  void _validateVisit(DayVisit visit) {
+    if (visit.status == TripStatus.actual &&
+        visit.date.isAfter(_dateOnly(_now()))) {
+      throw const TripValidationException(TripProblem.futureArrival);
+    }
+  }
 
   Future<void> deleteVisit(String id) => _mutateVisits((current) {
         final kept = current.where((v) => v.id != id).toList();

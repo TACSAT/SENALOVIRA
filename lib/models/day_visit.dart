@@ -64,6 +64,23 @@ class DayVisit {
         worked: worked,
       );
 
+  // EN: The same visit corrected: the id is kept, so an edit never makes a second one.
+  // FR: La même visite corrigée : l'identifiant est gardé ; une modification n'en
+  //     crée donc jamais une seconde.
+  DayVisit copyWith({
+    DateTime? date,
+    Place? place,
+    TripStatus? status,
+    bool? worked,
+  }) =>
+      DayVisit(
+        id: id,
+        date: date ?? this.date,
+        place: place ?? this.place,
+        status: status ?? this.status,
+        worked: worked ?? this.worked,
+      );
+
   // EN: The visit as a one-day stay, for counting by "any part of the day". A
   //     visit and a stay arriving and leaving on its date count exactly the
   //     same way there, so DayCounter (the US figures, the SPT, alerts) counts
