@@ -800,5 +800,10 @@
   "exportFailedStorage": "L'export n'a pas fonctionné : le téléphone n'a plus d'espace libre. Vos données ne sont pas touchées. Libérez de l'espace, puis réessayez.",
   "exportFailedPlainText": "Vous pouvez aussi partager la fiche en texte brut : elle contient les mêmes renseignements.",
   "exportRetry": "Réessayer",
-  "exportSharePlainText": "Partager en texte brut"
+  "exportSharePlainText": "Partager en texte brut",
+
+  "lockHideReminders": "Masquer les détails des rappels",
+  "lockHideRemindersHelper": "Les rappels ne nomment alors ni lieu, ni alerte, ni date, ni nombre de jours, par exemple sur l'écran verrouillé.",
+  "alertHiddenTitle": "Rappel",
+  "alertHiddenBody": "Ouvrez {appName} pour le voir."
 }

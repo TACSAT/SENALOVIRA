@@ -1675,4 +1675,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportSharePlainText => 'Share as plain text';
+
+  @override
+  String get lockHideReminders => 'Hide details in reminders';
+
+  @override
+  String get lockHideRemindersHelper =>
+      'Reminders then name no place, alert, date or number of days, for example on the lock screen.';
+
+  @override
+  String get alertHiddenTitle => 'Reminder';
+
+  @override
+  String alertHiddenBody(String appName) {
+    return 'Open $appName to see it.';
+  }
 }

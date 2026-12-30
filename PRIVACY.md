@@ -30,7 +30,8 @@ backed up, exported or shared.**
   cancelled, or the next time it opens if it was interrupted. On Android, the system's share
   step may keep its own copy until the next time you share.
 - **Notifications:** created on the device, only for alerts you set up. An alert's name and
-  the place it watches can appear on your lock screen.
+  the place it watches can appear on your lock screen. With the app lock on, reminders leave
+  out these details unless you choose to show them.
 - **Permissions:** notifications, if you create an alert. On Android, also restoring alerts
   after a restart, and vibration. If you turn on the app lock, the phone's own face,
   fingerprint or code check: the phone does the check and tells the app only whether it
@@ -49,7 +50,8 @@ backed up, exported or shared.**
   everything from the device. Copies may remain in your phone backups and in anything you
   shared.
 - **Protection:** your records are kept in the app's private storage on your phone,
-  protected by the phone's own security. You can also lock the app.
+  protected by the phone's own security. You can also lock the app; the list of recent apps
+  then shows no picture of your records.
 - **How long:** your records stay until you delete them. We hold none, so we have nothing to
   keep or delete.
 - **Children:** the app collects no information from anyone, including children.
@@ -95,7 +97,8 @@ décidez s'ils sont sauvegardés, exportés ou partagés.**
   jusqu'au prochain partage.
 - **Notifications :** créées sur l'appareil, seulement pour les alertes que vous définissez.
   Le nom d'une alerte et le lieu qu'elle surveille peuvent apparaître sur l'écran
-  verrouillé.
+  verrouillé. Si l'appli est verrouillée, les rappels omettent ces détails, sauf si vous
+  choisissez de les montrer.
 - **Permissions :** les notifications, si vous créez une alerte. Sur Android, aussi le
   rétablissement des alertes après un redémarrage et la vibration. Si vous activez le
   verrouillage, la vérification du téléphone par visage, empreinte ou code : c'est le
@@ -116,7 +119,8 @@ décidez s'ils sont sauvegardés, exportés ou partagés.**
   pour tout retirer de l'appareil. Des copies peuvent subsister dans les sauvegardes de
   votre téléphone et dans ce que vous avez partagé.
 - **Protection :** vos données sont gardées dans l'espace privé de l'appli sur votre
-  téléphone, protégé par la sécurité du téléphone. Vous pouvez aussi verrouiller l'appli.
+  téléphone, protégé par la sécurité du téléphone. Vous pouvez aussi verrouiller l'appli ; la
+  liste des applis récentes ne montre alors aucune image de vos données.
 - **Durée :** vos données restent jusqu'à ce que vous les supprimiez. Nous n'en détenons
   aucune ; nous n'avons donc rien à conserver ni à supprimer.
 - **Enfants :** l'appli ne recueille aucun renseignement de personne, y compris des enfants.
@@ -164,6 +168,8 @@ registros se incluyen en una copia de seguridad, se exportan o se comparten.**
   comparta.
 - **Notificaciones:** se crean en el dispositivo, solo para las alertas que usted configura.
   El nombre de una alerta y el lugar que vigila pueden aparecer en su pantalla de bloqueo.
+  Con el bloqueo de la app activado, los recordatorios omiten estos detalles, a menos que
+  usted elija mostrarlos.
 - **Permisos:** notificaciones, si crea una alerta. En Android, también restablecer las
   alertas después de reiniciar, y la vibración. Si activa el bloqueo de la app, se usa la
   verificación de rostro, huella o código del propio teléfono: el teléfono la hace y solo le
@@ -182,7 +188,8 @@ registros se incluyen en una copia de seguridad, se exportan o se comparten.**
   desinstálela para quitar todo del dispositivo. Pueden quedar copias en las copias de
   seguridad de su teléfono y en lo que haya compartido.
 - **Protección:** sus registros se guardan en el espacio privado de la app en su teléfono,
-  protegido por la seguridad del propio teléfono. También puede bloquear la app.
+  protegido por la seguridad del propio teléfono. También puede bloquear la app; la lista de
+  apps recientes no muestra entonces ninguna imagen de sus registros.
 - **Por cuánto tiempo:** sus registros se quedan hasta que usted los borre. Nosotros no
   tenemos ninguno, así que no hay nada que conservar ni borrar.
 - **Menores:** la app no recopila información de nadie, tampoco de menores.

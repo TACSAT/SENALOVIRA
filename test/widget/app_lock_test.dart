@@ -11,6 +11,7 @@
 //     vérification, et est refusé sur un téléphone sans rien de configuré.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -141,6 +142,64 @@ void main() {
     expect(find.text(_locked), findsNothing);
   });
 
+  // EN: R3, issue #40: a field that keeps the focus would leave the keyboard open, and
+  //     take what is typed, behind the lock.
+  // FR: R3, issue n° 40 : un champ gardant le focus laisserait le clavier ouvert, et
+  //     recevrait la frappe, derrière le verrou.
+  testWidgets('locking drops the keyboard and keeps what was typed',
+      (tester) async {
+    final (auth, _) = await _launch(tester, lock: true);
+    final text = TextEditingController();
+    addTearDown(text.dispose);
+    tester
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => Scaffold(body: TextField(controller: text)),
+          ),
+        )
+        .ignore();
+    await tester.pumpAndSettle();
+    await tester.showKeyboard(find.byType(TextField));
+    await tester.enterText(find.byType(TextField), 'half a note');
+    expect(tester.testTextInput.isVisible, isTrue);
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.focusNode.hasFocus, isTrue);
+
+    auth.answers.add(false);
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text(_locked), findsOneWidget);
+    expect(field.focusNode.hasFocus, isFalse);
+    expect(tester.testTextInput.isVisible, isFalse);
+
+    // EN: A physical keyboard reaches only the lock screen.
+    // FR: Un clavier physique n'atteint que l'écran de verrouillage.
+    field.focusNode.requestFocus();
+    for (var i = 0; i < 4; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(field.focusNode.hasFocus, isFalse);
+    }
+
+    await tester.tap(find.text('Unlock'));
+    await tester.pumpAndSettle();
+    expect(find.text(_locked), findsNothing);
+    expect(text.text, 'half a note');
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    expect(field.focusNode.hasFocus, isTrue);
+  });
+
   group('the setting', () {
     Future<void> openSettings(WidgetTester tester) async {
       tester
@@ -177,6 +236,19 @@ void main() {
         reason: 'not locked on the spot',
       );
 
+      // EN: D2: with the lock, reminders hide their details until the user says
+      //     otherwise, and the choice is remembered.
+      // FR: D2 : avec le verrouillage, les rappels masquent leurs détails jusqu'à avis
+      //     contraire, et le choix est retenu.
+      expect(settings.remindersHidden, isTrue);
+      await tester.tap(find.text('Hide details in reminders'));
+      await tester.pumpAndSettle();
+      expect(settings.remindersHidden, isFalse);
+      expect(settings.hideReminderDetails, isFalse);
+      await tester.tap(find.text('Hide details in reminders'));
+      await tester.pumpAndSettle();
+      expect(settings.remindersHidden, isTrue);
+
       fake.answers.add(false);
       await tester.tap(find.text('Lock with face, fingerprint or code'));
       await tester.pumpAndSettle();
@@ -184,6 +256,8 @@ void main() {
       await tester.tap(find.text('Lock with face, fingerprint or code'));
       await tester.pumpAndSettle();
       expect(settings.appLock, isFalse);
+      expect(settings.remindersHidden, isFalse, reason: 'only with the lock');
+      expect(find.text('Hide details in reminders'), findsNothing);
       expect(fake.checks, 3);
     });
   });

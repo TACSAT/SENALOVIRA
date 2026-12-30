@@ -75,6 +75,20 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  // EN: The user's choice about reminder text (D2), on until changed, and whether it
+  //     applies now: only with the app lock, since without it anyone holding the phone
+  //     can open the app anyway.
+  // FR: Le choix de l'utilisateur sur le texte des rappels (D2), activé jusqu'à
+  //     changement, et s'il s'applique maintenant : seulement avec le verrouillage, car
+  //     sans lui quiconque tient le téléphone peut de toute façon ouvrir l'appli.
+  bool get hideReminderDetails => _storage.hideReminderDetails;
+  bool get remindersHidden => appLock && hideReminderDetails;
+
+  Future<void> setHideReminderDetails(bool value) async {
+    await _storage.setHideReminderDetails(value);
+    notifyListeners();
+  }
+
   Future<void> setHighContrast(bool value) async {
     _highContrast = value;
     await _storage.setHighContrast(value);

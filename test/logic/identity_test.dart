@@ -122,6 +122,26 @@ void main() {
     );
   });
 
+  // EN: Native code hides the app-switcher picture (R3) and reads the lock setting under
+  //     its stored name. A different name would fail silently, with the lock still on.
+  // FR: Le code natif cache l'image du sélecteur d'applis (R3) et lit le réglage du
+  //     verrouillage sous son nom enregistré. Un nom différent échouerait en silence,
+  //     alors que le verrouillage resterait activé.
+  test('native code reads the app lock under the name Dart writes', () {
+    final dart = File('lib/services/storage_service.dart').readAsStringSync();
+    final key = RegExp(r"_kAppLockKey = '([^']+)'").firstMatch(dart)![1];
+    for (final path in [
+      'ios/Runner/SceneDelegate.swift',
+      'android/app/src/main/kotlin/net/teagarden/senalovira/MainActivity.kt',
+    ]) {
+      expect(
+        File(path).readAsStringSync(),
+        contains('"flutter.$key"'),
+        reason: path,
+      );
+    }
+  });
+
   // EN: The stores know the app by this ID alone. After the first upload it can never
   //     change: another ID is another app, without the user's records. It is therefore
   //     written out here, not taken from the name.

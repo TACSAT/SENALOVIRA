@@ -77,6 +77,15 @@ class SettingsScreen extends StatelessWidget {
               }
             },
           ),
+          if (settings.appLock)
+            SwitchListTile(
+              secondary: const Icon(Icons.notifications_none),
+              title: Text(strings.lockHideReminders),
+              subtitle: Text(strings.lockHideRemindersHelper),
+              value: settings.hideReminderDetails,
+              onChanged: (on) =>
+                  context.read<SettingsController>().setHideReminderDetails(on),
+            ),
           const Divider(height: 32),
           _sectionLabel(context, strings.settingsLanguage),
           // EN: null = follow the phone's language; the language names are shown in

@@ -1685,4 +1685,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get exportSharePlainText => 'Compartir como texto simple';
+
+  @override
+  String get lockHideReminders => 'Ocultar los detalles de los recordatorios';
+
+  @override
+  String get lockHideRemindersHelper =>
+      'Los recordatorios no mencionan entonces ningún lugar, alerta, fecha ni número de días, por ejemplo en la pantalla de bloqueo.';
+
+  @override
+  String get alertHiddenTitle => 'Recordatorio';
+
+  @override
+  String alertHiddenBody(String appName) {
+    return 'Abra $appName para verlo.';
+  }
 }

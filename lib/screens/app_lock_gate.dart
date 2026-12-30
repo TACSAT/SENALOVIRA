@@ -2,7 +2,9 @@
 //     start and every time it comes back from the background, until the
 //     phone's own check passes (face, fingerprint or device code). The screens
 //     underneath stay mounted, so nothing typed is lost, but they are hidden
-//     from sight, touch and screen readers while locked.
+//     from sight, touch, keyboard and screen readers while locked. The picture
+//     of the app in the app switcher is hidden by native code (SceneDelegate,
+//     MainActivity), which does not depend on Flutter drawing in time.
 //
 //     The lock is set on "paused" or "hidden", never on "inactive": the
 //     phone's own prompt makes the app inactive, and locking then would loop.
@@ -12,7 +14,10 @@
 //     l'arrière-plan, jusqu'à ce que la vérification du téléphone réussisse
 //     (visage, empreinte ou code de l'appareil). Les écrans dessous restent en
 //     place, afin que rien de saisi ne soit perdu, mais ils sont cachés à la
-//     vue, au toucher et aux lecteurs d'écran tant que l'appli est verrouillée.
+//     vue, au toucher, au clavier et aux lecteurs d'écran tant que l'appli est
+//     verrouillée. L'image de l'appli dans le sélecteur d'applis est cachée par le
+//     code natif (SceneDelegate, MainActivity), qui ne dépend pas d'un dessin de
+//     Flutter fait à temps.
 //
 //     Le verrou s'enclenche sur « paused » ou « hidden », jamais sur
 //     « inactive » : l'invite du téléphone rend l'appli inactive, et
@@ -95,6 +100,13 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
       if (enabled && _locked != true) {
+        // EN: Now, not at the next frame, since none is drawn in the background: a
+        //     field left with the focus would keep the keyboard open, and take what
+        //     is typed, behind the lock. The text already entered stays.
+        // FR: Maintenant, pas à la prochaine image, car aucune n'est dessinée en
+        //     arrière-plan : un champ gardant le focus laisserait le clavier ouvert, et
+        //     recevrait la frappe, derrière le verrou. Le texte déjà saisi reste.
+        FocusManager.instance.primaryFocus?.unfocus();
         setState(() {
           _locked = true;
           _failed = false;
@@ -127,7 +139,14 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
         children: [
           ExcludeSemantics(
             excluding: locked,
-            child: IgnorePointer(ignoring: locked, child: widget.child),
+            // EN: Keeps a physical keyboard out as well: Tab must not reach the
+            //     screens underneath.
+            // FR: Tient aussi à l'écart un clavier physique : Tab ne doit pas atteindre
+            //     les écrans dessous.
+            child: ExcludeFocus(
+              excluding: locked,
+              child: IgnorePointer(ignoring: locked, child: widget.child),
+            ),
           ),
           if (locked)
             Positioned.fill(

@@ -7,7 +7,9 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:snowbird_in_usa_tracker/config/app_identity.dart';
 import 'package:snowbird_in_usa_tracker/models/day_alert.dart';
+import 'package:snowbird_in_usa_tracker/models/place.dart';
 import 'package:snowbird_in_usa_tracker/services/alert_scheduler.dart';
 import 'package:snowbird_in_usa_tracker/services/notification_service.dart';
 
@@ -56,6 +58,52 @@ void main() {
       );
       expect(service.textFor(plain).$2, isNot(contains(words)));
       expect(service.textFor(planned).$2, endsWith(words));
+    }
+  });
+
+  // EN: D2: a hidden reminder is the same whatever the alert, so nothing can leak.
+  // FR: D2 : un rappel masqué est le même quelle que soit l'alerte ; rien ne peut fuir.
+  test('a hidden reminder reveals nothing, in every language', () {
+    final worked = DayAlert.create(
+      thresholdDays: 183,
+      windowDays: 730,
+      hour: 9,
+      minute: 0,
+      label: 'Ontario coverage',
+      place: Place.parse('CA-ON'),
+      measure: AlertMeasure.worked,
+    );
+    final since = DayAlert.create(
+      thresholdDays: 1825,
+      windowDays: 365,
+      hour: 9,
+      minute: 0,
+      kind: AlertKind.sinceLastVisit,
+    );
+    for (final language in ['en', 'fr', 'es']) {
+      var hidden = true;
+      final service = NotificationService(
+        locale: () => Locale(language),
+        hidden: () => hidden,
+      );
+      final texts = {
+        for (final alert in [worked, since, entry().alert])
+          service.textFor(
+            ScheduledAlert(
+              alert: alert,
+              reachDate: DateTime(2026, 3, 16),
+              fireMoment: DateTime(2026, 3, 16, 9),
+              countsPlans: true,
+            ),
+          ),
+      };
+      expect(texts, hasLength(1), reason: language);
+      final (title, body) = texts.single;
+      expect('$title $body', isNot(matches(RegExp('[0-9]'))));
+      expect(body, contains(AppIdentity.name));
+
+      hidden = false;
+      expect(service.textFor(entry()).$2, contains('75'));
     }
   });
 

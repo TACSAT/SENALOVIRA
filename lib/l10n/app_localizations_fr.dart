@@ -1691,4 +1691,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get exportSharePlainText => 'Partager en texte brut';
+
+  @override
+  String get lockHideReminders => 'Masquer les détails des rappels';
+
+  @override
+  String get lockHideRemindersHelper =>
+      'Les rappels ne nomment alors ni lieu, ni alerte, ni date, ni nombre de jours, par exemple sur l\'écran verrouillé.';
+
+  @override
+  String get alertHiddenTitle => 'Rappel';
+
+  @override
+  String alertHiddenBody(String appName) {
+    return 'Ouvrez $appName pour le voir.';
+  }
 }
