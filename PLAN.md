@@ -516,13 +516,16 @@ Where this differs from a tick above, this section governs.
   at `teagarden.net/apps/days/roadmap` shows the same.
 - **Built since (2026-12-29):** journeys, other windows per place, the Spanish draft, the icon,
   the public privacy page, the licences page and the age signal on iOS and Android.
+- **Added to the first release (2026-12-29):** R1 to R11, the move to a database (D1) and hidden
+  reminder details (D2); see "Recommendations from issues" below.
 - **Open:** the fluent reviews of the French and the Spanish draft, testing on real phones, the
   trial by travellers, the Android signing key, and the remaining
   dependency upgrades. The iPhone and iPad version comes first, in the United States and Canada.
 
 ## Recommendations from issues #39, #40 and #42 to #44 (2026-12-29)
 
-**Status: proposed.** Nothing here is in scope until the owner approves it. The issues were
+**Status: R1 to R11, D1 and D2 approved by the owner on 2026-12-29** for the first public
+release. The later work and the AI study are still proposals. The issues were
 checked against the code and the requirements above. Sizes: S (small), M (medium), L (large).
 
 ### Before the first public release
@@ -539,25 +542,27 @@ checked against the code and the requirements above. Sizes: S (small), M (medium
 | R8 | The export preview matches the chosen format, above all the day-by-day file, which covers fixed dates and leaves out notes and crossing details (#43) | EXP-6. The preview describes the saved stays whatever the format | S to M |
 | R9 | Export errors in plain words, with a retry or the plain-text file, never the raw error text (#43) | NFR-5 | S |
 | R10 | A new actual stay or visit starts on the last recorded place, never on a planned one (#44) | NFR-4. A future plan can fill in the wrong place today | S |
+| R11 | Edit a day visit in place: its date, place and worked mark, or confirm a planned one, keeping the original if the save fails (#42) | The alert list asks people to mark past plans as actual, and a visit can only be deleted and entered again today | M |
 | ✅ | Screen readers can open regions and mark work days | FR-21. Merged 2026-12-29 (PR #41) | S |
 
-Suggested order: what can make a figure wrong or misleading first (R1, R7, R10), then R2, R8 and
-R9, then the small ones (R4, R5, R6), then R3.
+Order: what can make a figure wrong or misleading first (R10, R7, R1), then R11 with R4 (the
+same screen), then the database (D1), so that private testing covers it, then R2, R8 and R9, then
+the small ones (R5, R6), then R3 with D2.
 
-### Owner decisions
+### Owner decisions (approved 2026-12-29)
 
-- **D1, storage.** Stays, visits and alerts are kept with `shared_preferences`, whose own page says
-  it "must not be used for storing critical data". Moving to a transactional database is L.
-  Recommended before the first **public** release, while private testing runs: there would then be
-  no public data to migrate. If that delays the release too much, ship with R1 and make it the
-  first update. The database file must stay inside the phone backup (FR-11).
-- **D2, reminder text.** It names the place on the lock screen, as `PRIVACY.md` says. Recommended:
-  a setting to hide the details, on by default when the app lock is on.
+- **D1, storage: move to a database before the first public release.** Stays, visits and alerts are
+  kept with `shared_preferences`, whose own page says it "must not be used for storing critical
+  data". They move to a transactional on-device database (L) while there is no public data to
+  convert. Conditions: the file stays inside the phone backup (FR-11); the old copy is removed only
+  after the new one has been read back and checked; records in the old format still open (FR-12);
+  no permission is added; and backup and restore are tested on both platforms.
+- **D2, reminder text: hide the details when the app lock is on.** A setting controls it, on by
+  default with the lock. Hidden reminders name no place, label or number of days. `PRIVACY.md` and
+  the teagarden.net privacy page change with it.
 
 ### After the first release
 
-- **Edit a day visit in place (#42),** including confirming a planned one, instead of deleting it and
-  entering it again (M).
 - **Erase everything:** one confirmed action that also removes recovery copies and pending
   reminders (M).
 - **Large text:** follow Android's uneven scaling exactly, and a list instead of the calendar where
@@ -581,9 +586,3 @@ review, totals from the existing code, nothing saved without asking) is the righ
 - **Voice through Gemini (AppFunctions):** still an experimental preview. Look again when stable.
 - **Alternative to study first:** recognise dates and place names in pasted text with ordinary code.
   It would work on every phone, offline, and can be tested.
-
-### Release checks to add to `RELEASING.md`
-
-If approved: the main tasks with VoiceOver, Voice Control, TalkBack and a hardware keyboard on real
-phones; the app-switcher preview with the lock on; backup and restore; and the iOS archive privacy
-report against `store/privacy-forms.md`.

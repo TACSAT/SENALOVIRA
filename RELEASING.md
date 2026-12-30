@@ -34,7 +34,9 @@ Created and maintained by teagarden.net
       internal test (device checklist, 10). Read its terms and the User Data policy again before release.
 - [ ] The teagarden.net privacy page has the age-range paragraph of `PRIVACY.md`, and the same
       start: the first tester release (it still says the first public release).
+- [ ] The approved changes in `PLAN.md`, "Recommendations from issues" (R1 to R11, D1, D2), are done.
 - [ ] Check and submit the store forms: draft answers in `store/privacy-forms.md`.
+      Compare them with the privacy report of the iOS archive (Xcode, Organizer).
 - [ ] Store pictures: `store/screenshots/` (not in git; `tools/store_shots.py` makes them again).
       Build with `--target=integration_test/store_shots_test.dart` (`flutter build ios --simulator
       --debug`, `flutter build apk --debug`), run `capture` for the 6.9-inch iPhone, the 13-inch
@@ -110,3 +112,7 @@ data on that device. Results: `DEVICE-PASS.md`.
    appears. Repeat with the app lock on.
 10. Android, age signal: installed from Google Play, with an account in a place that requires it
     (Texas) and then one elsewhere. The app shows nothing of its own and works the same in both.
+11. Accessibility on real phones: record and edit a stay, open the regions of a place, mark a work
+    day, set an alert, export, and unlock, with VoiceOver and Voice Control, with TalkBack, and with a
+    hardware keyboard.
+12. App lock on: the app switcher shows no record, and a reminder on the lock screen shows no details.
