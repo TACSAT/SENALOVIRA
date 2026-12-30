@@ -118,12 +118,12 @@ void main() {
     });
 
     test('a deleted or edited text is not left in the file', () async {
-      const secret = 'Clinique-Privee-Lausanne';
+      const deletedText = 'Clinique-Privee-Lausanne';
       Future<bool> inFile() async =>
-          latin1.decode(await File(path).readAsBytes()).contains(secret);
+          latin1.decode(await File(path).readAsBytes()).contains(deletedText);
       await using(
         (s) => s.save(RecordKind.stays, {
-          for (var i = 0; i < 50; i++) '$i': record('$i', secret),
+          for (var i = 0; i < 50; i++) '$i': record('$i', deletedText),
         }),
       );
       expect(await inFile(), isTrue);
