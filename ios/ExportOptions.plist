@@ -3,8 +3,11 @@
 <!--
   EN: How Xcode packages the app for TestFlight and the App Store. "export" leaves a file
       on this Mac: nothing is uploaded. The build number stays the one in pubspec.yaml.
+      teamID is the teagarden.net organization: Xcode must never pick a personal team.
   FR: Comment Xcode prépare l'appli pour TestFlight et l'App Store. « export » laisse un
       fichier sur ce Mac : rien n'est envoyé. Le numéro de build reste celui de pubspec.yaml.
+      teamID est l'organisation teagarden.net : Xcode ne doit jamais choisir une équipe
+      personnelle.
 -->
 <plist version="1.0">
 <dict>
@@ -12,6 +15,8 @@
 	<string>app-store-connect</string>
 	<key>destination</key>
 	<string>export</string>
+	<key>teamID</key>
+	<string>HVH9622S8D</string>
 	<key>signingStyle</key>
 	<string>automatic</string>
 	<key>manageAppVersionAndBuildNumber</key>
