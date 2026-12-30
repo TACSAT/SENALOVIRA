@@ -1,8 +1,8 @@
 # SENALOVIRA (formerly SnowBird) — Project Plan
 
-_Last updated: 2026-11-24. The July build was called feature-complete but was not; a review
-found gaps in counting, persistence, exports, alerts and accessibility, since fixed (see
-"Status after the November review" at the end). Not yet tested on a physical device._
+_Last updated: 2026-12-30. Everything approved for the first public release (R1 to R11, D1 and
+D2) is merged; see "Recommendations from issues" near the end. What is still open is listed under
+"Status after the November review". Not yet tested on a physical device._
 
 > **Scope widened 2026-11-25.** The app now counts days by place, not only in the United
 > States. Where this plan describes a US-only app, [`REQUIREMENTS-places.md`](REQUIREMENTS-places.md)
@@ -530,8 +530,8 @@ Where this differs from a tick above, this section governs.
 
 ## Recommendations from issues #39, #40 and #42 to #44 (2026-12-29)
 
-**Status: R1 to R11, D1 and D2 approved by the owner on 2026-12-29** for the first public
-release. The later work and the AI study are still proposals. The issues were
+**Status: R1 to R11, D1 and D2 approved by the owner on 2026-12-29 for the first public
+release, and all merged by 2026-12-30.** The later work and the AI study are still proposals. The issues were
 checked against the code and the requirements above. Sizes: S (small), M (medium), L (large).
 
 ### Before the first public release
@@ -540,7 +540,7 @@ checked against the code and the requirements above. Sizes: S (small), M (medium
 |---|---|---|---|
 | ✅ R1 (PR #49) | A warning that stays on totals, what-if results and exports while some records cannot be read or come from a newer version | FR-13, NFR-4. Today it is one message at launch, so a wrong total or export can look complete | M |
 | ✅ R2 (PR #53) | Each reminder shows whether it is scheduled, blocked by the phone's permission, failed, or waiting (only the next 60 are scheduled) | FR-9, FR-19. Failures are silent today | M |
-| ✅ R3 (with D2) | App lock: hide the app-switcher preview, and drop keyboard focus behind the lock | WRK-11. The lock covers the screen but not these two | M |
+| ✅ R3 (PR #57, with D2) | App lock: hide the app-switcher preview, and drop keyboard focus behind the lock | WRK-11. The lock covers the screen but not these two | M |
 | ✅ R4 (PR #50) | Ask before deleting a day visit | FR-21 already requires it for destructive actions | S |
 | ✅ R5 (PR #56) | Remove leftover export files at launch, and when creating a file fails | `PRIVACY.md` says the copy is deleted once sharing ends; one left by a failure stays until the next export | S |
 | ✅ R6 (with D1) | Say in `PRIVACY.md` that a recovery copy of unreadable records can outlast deletion in the app, until uninstall | The policy does not mention these copies | S |
@@ -565,8 +565,7 @@ the small ones (R5, R6), then R3 with D2.
   after the new one has been read back and checked; records in the old format still open (FR-12);
   no permission is added; and backup and restore are tested on both platforms.
   **Built 2026-12-29** and tested on the Android emulator and an iPhone simulator (`DEVICE-PASS.md`).
-  Open: backup and restore on a real iPhone, a move to another Android phone, and the teagarden.net
-  privacy page.
+  Open: backup and restore on a real iPhone, and a move to another Android phone.
 - **D2, reminder text: hide the details when the app lock is on.** A setting controls it, on by
   default with the lock. Hidden reminders name no place, label or number of days. `PRIVACY.md` and
   the teagarden.net privacy page change with it. **Built 2026-12-30**; hidden reminders name no
