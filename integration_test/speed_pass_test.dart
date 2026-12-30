@@ -38,6 +38,8 @@ import 'package:snowbird_in_usa_tracker/state/presence_settings.dart';
 import 'package:snowbird_in_usa_tracker/state/settings_controller.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
+import 'support/fresh_storage.dart';
+
 class _NoScheduler implements AlertScheduler {
   @override
   Future<bool> ensurePermissions() async => true;
@@ -91,7 +93,7 @@ void main() {
       await prefs.clear();
       await prefs.setBool('snowbird.flags.disclaimerAck.v1', true);
       await prefs.setBool('snowbird.flags.backupReminderShown.v1', true);
-      final storage = StorageService(prefs);
+      final storage = await openFreshStorage(prefs);
       await timed('save', () => storage.saveTrips(stays));
       final trips = await timed('load', () async => TripRepository(storage));
       expect(trips.tripCount, count);

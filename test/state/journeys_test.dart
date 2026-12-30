@@ -15,6 +15,8 @@ import 'package:snowbird_in_usa_tracker/models/trip.dart';
 import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
+import '../support/test_storage.dart';
+
 final _today = DateTime(2026, 11, 26);
 final _on = Place.parse('CA-ON');
 final _qc = Place.parse('CA-QC');
@@ -22,21 +24,11 @@ final _fl = Place.parse('US-FL');
 
 // EN: Storage whose writes can be made to fail, as a full disk would.
 // FR: Un stockage dont les écritures peuvent échouer, comme un disque plein.
-class _Storage extends StorageService {
-  _Storage(super.prefs);
-  bool fail = false;
-
-  @override
-  Future<void> saveTrips(List<Trip> trips) async {
-    if (fail) throw const StorageWriteException();
-    return super.saveTrips(trips);
-  }
-}
-
-Future<(TripRepository, _Storage)> _repo() async {
+Future<(TripRepository, SharedPreferences)> _repo() async {
   SharedPreferences.setMockInitialValues({});
-  final storage = _Storage(await SharedPreferences.getInstance());
-  return (TripRepository(storage, now: () => _today), storage);
+  final prefs = await SharedPreferences.getInstance();
+  final storage = await openStorage(prefs);
+  return (TripRepository(storage, now: () => _today), prefs);
 }
 
 Trip _stay(
@@ -175,28 +167,29 @@ void main() {
     });
 
     test('a failed rename changes nothing, in memory or on disk', () async {
-      final (repo, storage) = await _repo();
+      final (repo, prefs) = await _repo();
       await repo.addTrip(
         _stay(_on, DateTime(2026, 1, 1), DateTime(2026, 2, 1), journey: 'A'),
       );
       await repo.addTrip(
         _stay(_fl, DateTime(2026, 2, 1), DateTime(2026, 4, 1), journey: 'A'),
       );
-      storage.fail = true;
+      await phoneOf(prefs).refuseWrites(true);
       await expectLater(
         repo.renameJourney('A', 'B'),
         throwsA(isA<StorageWriteException>()),
       );
       expect(repo.journeys, ['A']);
-      storage.fail = false;
-      final reloaded = TripRepository(storage, now: () => _today);
+      await phoneOf(prefs).refuseWrites(false);
+      final reloaded =
+          TripRepository(await openStorage(prefs), now: () => _today);
       expect(reloaded.journeys, ['A']);
     });
 
     test('an unknown journey is a no-op', () async {
-      final (repo, storage) = await _repo();
+      final (repo, prefs) = await _repo();
       await repo.addTrip(_stay(_on, DateTime(2026, 1, 1), null, journey: 'A'));
-      storage.fail = true;
+      await phoneOf(prefs).refuseWrites(true);
       await repo.renameJourney('Z', 'B');
       expect(repo.journeys, ['A']);
     });

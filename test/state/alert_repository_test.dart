@@ -19,6 +19,8 @@ import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/alert_repository.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
+import '../support/test_storage.dart';
+
 // EN: Fake scheduler that records every reschedule call for assertions.
 // FR: Planificateur factice qui enregistre chaque appel de replanification
 //     pour les assertions.
@@ -46,7 +48,7 @@ void main() {
   Future<(AlertRepository, TripRepository, RecordingScheduler)> build() async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
-    final storage = StorageService(prefs);
+    final storage = await openStorage(prefs);
     final tripRepo = TripRepository(storage);
     final scheduler = RecordingScheduler();
     final alertRepo = AlertRepository(
@@ -101,7 +103,7 @@ void main() {
     // EN: Reload from storage through a fresh repository — the alert survives.
     // FR: Recharger depuis le stockage via un dépôt neuf — l'alerte survit.
     final reloaded = AlertRepository(
-      StorageService(await SharedPreferences.getInstance()),
+      await openStorage(await SharedPreferences.getInstance()),
       tripRepo,
       now: () => fixedNow,
     );
@@ -288,7 +290,7 @@ void main() {
   group('delivery', () {
     Future<(StorageService, TripRepository)> data() async {
       SharedPreferences.setMockInitialValues({});
-      final s = StorageService(await SharedPreferences.getInstance());
+      final s = await openStorage(await SharedPreferences.getInstance());
       return (s, TripRepository(s, now: () => DateTime(2026, 12, 31)));
     }
 

@@ -26,6 +26,8 @@ import 'package:snowbird_in_usa_tracker/screens/visits_screen.dart';
 import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
+import '../support/test_storage.dart';
+
 const _onboarded = {
   'snowbird.flags.disclaimerAck.v1': true,
   'snowbird.flags.backupReminderShown.v1': true,
@@ -61,7 +63,7 @@ Future<(StorageService, TripRepository)> _setUp(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues(_onboarded);
-  final storage = StorageService(await SharedPreferences.getInstance());
+  final storage = await openStorage(await SharedPreferences.getInstance());
   return (storage, TripRepository(storage));
 }
 

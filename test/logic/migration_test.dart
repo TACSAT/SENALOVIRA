@@ -20,13 +20,14 @@ import 'package:snowbird_in_usa_tracker/logic/day_counter.dart';
 import 'package:snowbird_in_usa_tracker/logic/presence_ledger.dart';
 import 'package:snowbird_in_usa_tracker/models/place.dart';
 import 'package:snowbird_in_usa_tracker/models/trip.dart';
+import 'package:snowbird_in_usa_tracker/services/record_store.dart';
 import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 
 import '../support/legacy_day_counter.dart';
 import '../support/legacy_trip.dart';
+import '../support/test_storage.dart';
 
 const _key = 'snowbird.trips.v1';
-const _premigration = 'snowbird.trips.v1.premigration';
 final _today = DateTime(2026, 11, 26);
 
 // EN: A random old-format history: actual trips in sequence (some sharing a
@@ -70,7 +71,7 @@ List<LegacyTrip> _legacyHistory(Random r) {
 Future<(StorageService, SharedPreferences)> _load(String raw) async {
   SharedPreferences.setMockInitialValues({_key: raw});
   final prefs = await SharedPreferences.getInstance();
-  return (StorageService(prefs), prefs);
+  return (await openStorage(prefs), prefs);
 }
 
 void main() {
@@ -192,41 +193,22 @@ void main() {
       'trips': [oldTrip.toJson()],
     });
 
-    test('version 2 data loads, and nothing is written just by reading',
+    test('version 2 data is copied with places; the old copy is not changed',
         () async {
       final (storage, prefs) = await _load(v2);
       expect(storage.loadTrips().single.place, Place.unitedStates);
+      expect(storage.loadedOlderTrips, isTrue);
       expect(prefs.getString(_key), v2);
-      expect(prefs.getString(_premigration), isNull);
-    });
-
-    test('the first save writes version 3 with places, then tidies up',
-        () async {
-      final (storage, prefs) = await _load(v2);
-      await storage.saveTrips(storage.loadTrips());
-      final stored = jsonDecode(prefs.getString(_key)!) as Map;
-      expect(stored['schemaVersion'], 3);
-      expect((stored['trips'] as List).single['place'], 'US');
-      expect(prefs.getString(_premigration), isNull);
-      final reread = StorageService(prefs).loadTrips().single;
+      final row = (await phoneOf(prefs).store!.read(RecordKind.stays)).single;
+      expect((jsonDecode(row) as Map)['place'], 'US');
+      final reread = (await openStorage(prefs)).loadTrips().single;
       expect(reread.arrivalDate, DateTime(2026, 1, 1));
       expect(reread.departureDate, DateTime(2026, 1, 10));
     });
 
-    test('a failed first save keeps the original aside (MIG-3)', () async {
-      final (_, prefs) = await _load(v2);
-      final storage = _FailOnMainWrite(prefs);
-      final trips = storage.loadTrips();
-      await expectLater(
-        storage.saveTrips(trips),
-        throwsA(isA<StorageWriteException>()),
-      );
-      expect(prefs.getString(_premigration), v2);
-      expect(prefs.getString(_key), v2);
-    });
-
-    test('version 3 data needs no copy kept aside', () async {
-      final (storage, prefs) = await _load(
+    test('version 3 data keeps its places and brings no "what is new" note',
+        () async {
+      final (storage, _) = await _load(
         jsonEncode({
           'schemaVersion': 3,
           'trips': [
@@ -234,10 +216,8 @@ void main() {
           ],
         }),
       );
-      final trips = storage.loadTrips();
-      expect(trips.single.place, Place.parse('CA-ON'));
-      await storage.saveTrips(trips);
-      expect(prefs.getString(_premigration), isNull);
+      expect(storage.loadTrips().single.place, Place.parse('CA-ON'));
+      expect(storage.loadedOlderTrips, isFalse);
     });
 
     test('data from a newer version is still refused, not overwritten',
@@ -253,47 +233,4 @@ void main() {
       expect(prefs.getString(_key), raw);
     });
   });
-}
-
-// EN: SharedPreferences whose write of the main trips key fails, as a full
-//     disk would; every other write succeeds. Proves the order of MIG-3: the
-//     copy is put aside first, and survives a failed main write.
-// FR: SharedPreferences dont l'écriture de la clé principale des séjours
-//     échoue, comme avec un disque plein ; toute autre écriture réussit. Prouve
-//     l'ordre de MIG-3 : la copie est mise de côté d'abord, et survit à
-//     l'échec de l'écriture principale.
-class _FailOnMainWrite extends StorageService {
-  _FailOnMainWrite(SharedPreferences prefs) : super(_Prefs(prefs));
-}
-
-class _Prefs implements SharedPreferences {
-  final SharedPreferences inner;
-  _Prefs(this.inner);
-
-  @override
-  Object? get(String key) => inner.get(key);
-
-  @override
-  String? getString(String key) => inner.getString(key);
-
-  @override
-  List<String>? getStringList(String key) => inner.getStringList(key);
-
-  @override
-  Future<bool> setStringList(String key, List<String> value) =>
-      inner.setStringList(key, value);
-
-  @override
-  Future<bool> remove(String key) => inner.remove(key);
-
-  @override
-  Future<bool> setString(String key, String value) async =>
-      key == _key ? false : inner.setString(key, value);
-
-  // EN: Anything else is not used by StorageService's trip path; fail loudly.
-  // FR: Le reste n'est pas utilisé par le chemin des séjours de StorageService ;
-  //     échouer bruyamment.
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError(invocation.memberName.toString());
 }

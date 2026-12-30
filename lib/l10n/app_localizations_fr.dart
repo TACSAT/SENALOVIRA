@@ -532,6 +532,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Des séjours ou des visites d\'un jour enregistrés n\'ont pas pu être lus; ils ne sont donc ni affichés ni comptés, et les totaux peuvent être trop bas. L\'original est conservé sur cet appareil. Comparez votre liste avec vos propres papiers et ajoutez ce qui manque.';
 
   @override
+  String get missingRecordsRecovered =>
+      'Le fichier contenant vos données était abîmé; l\'application est donc revenue à sa dernière bonne copie, si elle en avait une. Des changements récents, ou toutes vos données, peuvent manquer, et les totaux peuvent être faux. Le fichier abîmé est conservé sur cet appareil. Comparez votre liste avec vos propres papiers et ajoutez ce qui manque.';
+
+  @override
   String missingRecordsNewer(String appName) {
     return 'Une partie de vos données a été enregistrée par une version plus récente de $appName; elle n\'est donc ni affichée ni comptée ici, et les totaux peuvent être trop bas. Veuillez mettre l\'appli à jour.';
   }

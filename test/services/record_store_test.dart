@@ -55,7 +55,7 @@ void main() {
         await s.save(RecordKind.stays, text);
         await s.save(RecordKind.visits, records(['v']));
         await s.saveSetting('home', '[1]');
-        await s.saveState('copy', 'verified');
+        await s.saveState({'copy': 'verified'});
       });
       await using((s) async {
         expect(await s.read(RecordKind.stays), text.values);
@@ -97,15 +97,12 @@ void main() {
     test('a whole history is written in one step', () async {
       await using(
         (s) => s.saveAll(
-          records: {
-            RecordKind.stays: records(['a', 'b']),
-            RecordKind.alerts: records(['x']),
-          },
-          setAside: {
-            RecordKind.visits: ['bad'],
-          },
-          settings: {'home': '[]'},
-          state: {'copy': 'copied'},
+          RecordContents()
+            ..records[RecordKind.stays] = records(['a', 'b'])
+            ..records[RecordKind.alerts] = records(['x'])
+            ..setAside[RecordKind.visits] = {'bad'}
+            ..settings['home'] = '[]'
+            ..state['copy'] = 'copied',
         ),
       );
       await using((s) async {
@@ -184,11 +181,10 @@ void main() {
         );
         await expectLater(
           s.saveAll(
-            records: {
-              RecordKind.stays: records(['bad']),
-              RecordKind.visits: records(['v']),
-            },
-            state: {'copy': 'copied'},
+            RecordContents()
+              ..records[RecordKind.stays] = records(['bad'])
+              ..records[RecordKind.visits] = records(['v'])
+              ..state['copy'] = 'copied',
           ),
           throwsA(isA<StorageWriteException>()),
         );

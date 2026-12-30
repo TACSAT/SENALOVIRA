@@ -47,6 +47,8 @@ import 'package:snowbird_in_usa_tracker/state/alert_repository.dart';
 import 'package:snowbird_in_usa_tracker/state/settings_controller.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
+import '../support/test_storage.dart';
+
 class _Scheduler implements AlertScheduler {
   _Scheduler({this.granted = true});
   final bool granted;
@@ -113,7 +115,7 @@ Future<_App> _start(
     buildNumber: '1',
     buildSignature: '',
   );
-  final storage = StorageService(await SharedPreferences.getInstance());
+  final storage = await openStorage(await SharedPreferences.getInstance());
   final result = _App()..scheduler = _Scheduler(granted: granted);
   result.trips = TripRepository(storage);
   result.places = PresenceSettings(storage);

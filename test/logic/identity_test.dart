@@ -11,6 +11,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:snowbird_in_usa_tracker/config/app_identity.dart';
 import 'package:snowbird_in_usa_tracker/config/app_links.dart';
+import 'package:snowbird_in_usa_tracker/services/record_files.dart';
 
 void main() {
   test('the native labels match the name', () {
@@ -128,6 +129,38 @@ void main() {
   //     envoi, il ne peut plus changer : un autre identifiant est une autre appli, sans
   //     les données de l'utilisateur. Il est donc écrit ici en entier, sans dépendre du
   //     nom.
+  // EN: The records file must be in the phone's backup and only the spare left out; a
+  //     different name on one side would silently change that.
+  // FR: Le fichier des enregistrements doit être dans la sauvegarde du téléphone, et le
+  //     double seul exclu ; un nom différent d'un côté changerait cela en silence.
+  test('only the folder of the spare is left out of phone backups', () {
+    const folder = RecordFiles.localFolder;
+    for (final name in ['backup_rules', 'data_extraction_rules']) {
+      final rules = File('android/app/src/main/res/xml/$name.xml')
+          .readAsStringSync()
+          .replaceAll(RegExp('<!--.*?-->', dotAll: true), '');
+      final excluded = RegExp('<exclude [^>]*>').allMatches(rules);
+      expect(excluded, isNotEmpty);
+      for (final rule in excluded) {
+        expect(
+          rule.group(0),
+          '<exclude domain="database" path="$folder/" />',
+        );
+      }
+      expect(rules, isNot(contains('<include')));
+    }
+    final manifest =
+        File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    expect(manifest, contains('android:allowBackup="true"'));
+    expect(manifest, contains('"@xml/backup_rules"'));
+    expect(manifest, contains('"@xml/data_extraction_rules"'));
+
+    final swift = File('ios/Runner/AppDelegate.swift').readAsStringSync();
+    expect(swift, contains('appendingPathComponent("$folder"'));
+    expect('isExcludedFromBackup'.allMatches(swift), hasLength(1));
+    expect(RecordFiles.fileName, isNot(contains(folder)));
+  });
+
   test('the app ID is the permanent one on both platforms', () {
     const id = 'net.teagarden.senalovira';
     final gradle = File('android/app/build.gradle.kts').readAsStringSync();

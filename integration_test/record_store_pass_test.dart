@@ -14,7 +14,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:snowbird_in_usa_tracker/models/trip.dart';
+import 'package:snowbird_in_usa_tracker/services/record_files.dart';
 import 'package:snowbird_in_usa_tracker/services/record_store.dart';
+import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:sqflite/sqflite.dart';
 
 void main() {
@@ -61,6 +65,59 @@ void main() {
       [for (final f in dir.listSync()) p.basename(f.path)],
       ['records.db'],
     );
+  });
+
+  // EN: The whole path on the phone: copy from the settings file, damage at rest, damage
+  //     while open. Preferences are simulated; the files are real.
+  // FR: Tout le parcours sur le téléphone : copie du fichier de réglages, dommage au
+  //     repos, dommage pendant l'utilisation. Les préférences sont simulées ; les
+  //     fichiers sont vrais.
+  testWidgets('the switch: copy, recovery, rebuild', (_) async {
+    Trip stay(int i) => Trip.create(
+          arrivalDate: DateTime(2020, 1, 1 + i),
+          departureDate: DateTime(2020, 1, 1 + i),
+          status: TripStatus.actual,
+          notes: 'n' * 200,
+        );
+    final stays = [for (var i = 0; i < 2000; i++) stay(i)];
+    SharedPreferences.setMockInitialValues({
+      'snowbird.trips.v1': jsonEncode([for (final s in stays) s.toJson()]),
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final files = RecordFiles(databaseFactory, dir.path);
+    Future<StorageService> launch(String what) async {
+      final watch = Stopwatch()..start();
+      final s = await StorageService.open(prefs, () async => files);
+      debugPrint('PASS $what: ${watch.elapsedMilliseconds} ms');
+      return s;
+    }
+
+    void damage() {
+      final bytes = File(path).readAsBytesSync()..fillRange(0, 100, 0);
+      File(path).writeAsBytesSync(bytes, flush: true);
+    }
+
+    expect(
+      (await launch('first launch, copying')).loadTrips(),
+      hasLength(2000),
+    );
+    final second = await launch('normal launch');
+    expect(second.loadTrips(), hasLength(2000));
+    expect(second.recordsProblem, StorageLoadProblem.none);
+    expect(prefs.containsKey('snowbird.trips.v1'), isFalse);
+
+    damage();
+    final third = await launch('launch after damage');
+    expect(third.loadTrips(), hasLength(2000));
+    expect(third.recordsProblem, StorageLoadProblem.recovered);
+
+    damage();
+    await third.saveTrips([...stays, stay(3000)]);
+    final last = await launch('launch after damage while open');
+    debugPrint(
+        'PASS after damage while open: ${last.loadTrips().length} stays, '
+        '${last.recordsProblem.name}');
+    expect(last.loadTrips().length, greaterThanOrEqualTo(2000));
   });
 
   // EN: The reason inspect() works on a copy. The last lines record what the phone does

@@ -12,11 +12,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snowbird_in_usa_tracker/logic/input_limits.dart';
 import 'package:snowbird_in_usa_tracker/models/trip.dart';
+import 'package:snowbird_in_usa_tracker/services/record_store.dart';
 import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
+import '../support/test_storage.dart';
+
 const _key = 'snowbird.trips.v1';
-const _quarantine = 'snowbird.trips.v1.quarantine';
 
 Trip _trip(
   String arrival,
@@ -32,19 +34,7 @@ Trip _trip(
 Future<(StorageService, SharedPreferences)> _storage([Object? raw]) async {
   SharedPreferences.setMockInitialValues({if (raw != null) _key: raw});
   final prefs = await SharedPreferences.getInstance();
-  return (StorageService(prefs), prefs);
-}
-
-// EN: Simulates a device that refuses the write (disk full, I/O error).
-// FR: Simule un appareil qui refuse l'écriture (disque plein, erreur d'E/S).
-class _FailingStorage extends StorageService {
-  _FailingStorage(super.prefs);
-  bool fail = false;
-  @override
-  Future<void> saveTrips(List<Trip> trips) async {
-    if (fail) throw const StorageWriteException();
-    return super.saveTrips(trips);
-  }
+  return (await openStorage(prefs), prefs);
 }
 
 void main() {
@@ -54,28 +44,32 @@ void main() {
   TripRepository repoOf(StorageService s) =>
       TripRepository(s, now: () => DateTime(2026, 11, 24, 15));
 
+  Future<List<String>> aside(
+    SharedPreferences prefs, [
+    RecordKind kind = RecordKind.stays,
+  ]) =>
+      phoneOf(prefs).store!.readSetAside(kind);
+
   group('storage', () {
-    test('a legacy v1 bare list loads and is rewritten with its version',
+    test('a legacy v1 bare list is copied and later changes are kept',
         () async {
       final (s, prefs) = await _storage(jsonEncode([good.toJson()]));
       final repo = repoOf(s);
       expect(repo.tripCount, 1);
       expect(s.loadProblem, StorageLoadProblem.none);
       await repo.addTrip(_trip('2026-02-01', '2026-02-02'));
-      final stored = jsonDecode(prefs.getString(_key)!) as Map;
-      expect(stored['schemaVersion'], StorageService.schemaVersion);
-      expect(repoOf(StorageService(prefs)).tripCount, 2);
-      expect(prefs.getStringList(_quarantine), isNull);
+      expect(repoOf(await openStorage(prefs)).tripCount, 2);
+      expect(await aside(prefs), isEmpty);
     });
 
-    test('unreadable data is copied aside before the first write', () async {
+    test('unreadable data is set aside whole', () async {
       const broken = '[{"id":';
       final (s, prefs) = await _storage(broken);
       final repo = repoOf(s);
       expect(s.loadProblem, StorageLoadProblem.unreadable);
       expect(prefs.getString(_key), broken);
+      expect(await aside(prefs), [broken]);
       await repo.addTrip(good);
-      expect(prefs.getStringList(_quarantine), [broken]);
       expect(repo.tripCount, 1);
     });
 
@@ -95,7 +89,7 @@ void main() {
         expect(repo.tripCount, 1, reason: field);
         expect(s.loadProblem, StorageLoadProblem.unreadable);
         await repo.deleteTrip(good.id);
-        expect(prefs.getStringList(_quarantine), [raw]);
+        expect(await aside(prefs), [raw]);
       }
     });
 
@@ -123,27 +117,24 @@ void main() {
         'snowbird.alerts.v1': '[{"id":5}]',
       });
       final prefs = await SharedPreferences.getInstance();
-      final s = StorageService(prefs);
+      final s = await openStorage(prefs);
       expect(s.loadAlerts(), isEmpty);
       await s.saveAlerts([]);
-      expect(
-        prefs.getStringList('snowbird.alerts.v1.quarantine'),
-        ['[{"id":5}]'],
-      );
+      expect(await aside(prefs, RecordKind.alerts), ['[{"id":5}]']);
     });
 
     test('a failed save leaves memory unchanged and later saves work',
         () async {
       SharedPreferences.setMockInitialValues({});
-      final s = _FailingStorage(await SharedPreferences.getInstance());
-      final repo = repoOf(s);
-      s.fail = true;
+      final prefs = await SharedPreferences.getInstance();
+      final repo = repoOf(await openStorage(prefs));
+      await phoneOf(prefs).refuseWrites(true);
       await expectLater(
         repo.addTrip(good),
         throwsA(isA<StorageWriteException>()),
       );
       expect(repo.tripCount, 0);
-      s.fail = false;
+      await phoneOf(prefs).refuseWrites(false);
       await repo.addTrip(good);
       expect(repo.tripCount, 1);
     });

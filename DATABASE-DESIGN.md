@@ -1,7 +1,7 @@
 # Database design (D1)
 
 **Status: approved by the owner on 2026-12-29, with all four recommendations below.** The move itself
-is D1 in `PLAN.md`; this says how. No code is written yet.
+is D1 in `PLAN.md`; this says how. Parts 1 and 2 of the work are written; part 3 is next.
 
 ## In short
 

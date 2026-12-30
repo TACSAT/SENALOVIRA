@@ -1,13 +1,12 @@
 // EN: Application entry point. Responsibilities:
 //     1. Initialise the Flutter binding (required before any plugin channel call).
-//     2. Obtain the SharedPreferences singleton (async, resolved once at startup).
-//     3. Wire the dependency graph: SharedPreferences → StorageService →
+//     2. Open the preferences and the records database (async, once at startup).
+//     3. Wire the dependency graph: preferences + database → StorageService →
 //        TripRepository → Provider → SnowBirdApp.
 //     4. Hand off to runApp() — nothing else happens here.
 //
 //     Why resolve everything here rather than lazily inside widgets?
-//     Because SharedPreferences.getInstance() is async, and resolving it at the
-//     root avoids the "loading shimmer" anti-pattern where the trip list flashes
+//     Because opening the storage is async, and resolving it at the root avoids the "loading shimmer" anti-pattern where the trip list flashes
 //     empty before data arrives. By the time the first widget builds, the data is
 //     already in memory.
 //
@@ -16,15 +15,14 @@
 //
 // FR: Point d'entrée de l'application. Responsabilités :
 //     1. Initialiser le binding Flutter (requis avant tout appel de canal plugin).
-//     2. Obtenir le singleton SharedPreferences (asynchrone, résolu une fois au
-//        démarrage).
-//     3. Câbler le graphe de dépendances : SharedPreferences → StorageService →
+//     2. Ouvrir les préférences et la base des enregistrements (asynchrone, une fois
+//        au démarrage).
+//     3. Câbler le graphe de dépendances : préférences + base → StorageService →
 //        TripRepository → Provider → SnowBirdApp.
 //     4. Déléguer à runApp() — rien d'autre ne se passe ici.
 //
 //     Pourquoi tout résoudre ici plutôt que paresseusement dans les widgets ?
-//     Parce que SharedPreferences.getInstance() est asynchrone, et le résoudre à
-//     la racine évite l'anti-patron « shimmer de chargement » où la liste des
+//     Parce que l'ouverture du stockage est asynchrone, et la résoudre à la racine évite l'anti-patron « shimmer de chargement » où la liste des
 //     séjours clignote vide avant l'arrivée des données. Quand le premier widget
 //     se construit, les données sont déjà en mémoire.
 //
@@ -68,7 +66,7 @@ void main() async {
   LicenseRegistry.addLicense(fmdbLicence);
 
   final prefs = await SharedPreferences.getInstance();
-  final storage = StorageService(prefs);
+  final storage = await StorageService.open(prefs);
   final tripRepository = TripRepository(storage);
 
   // EN: User preferences (language / theme / text size). Loaded synchronously from

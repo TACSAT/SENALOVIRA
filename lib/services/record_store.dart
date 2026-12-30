@@ -6,8 +6,6 @@
 //
 //     Every change is one transaction: it is saved completely or not at all, and once
 //     the call returns it is on the device.
-//
-//     NOT USED BY THE APP YET: StorageService moves onto it in the next step.
 // FR: La base de données des enregistrements (DATABASE-DESIGN.md) : séjours, visites d'un
 //     jour, alertes et les quelques réglages saisis par l'utilisateur, dans un seul
 //     fichier SQLite. Cette classe connaît les fichiers, les tables et les
@@ -17,12 +15,10 @@
 //
 //     Chaque changement est une transaction : enregistré en entier ou pas du tout, et
 //     une fois l'appel terminé, il est sur l'appareil.
-//
-//     PAS ENCORE UTILISÉE PAR L'APPLI : StorageService passera dessus à l'étape
-//     suivante.
 
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'package:snowbird_in_usa_tracker/services/storage_service.dart'
@@ -56,6 +52,52 @@ enum RecordFileState {
   damaged,
 }
 
+// EN: Everything the file holds, in memory. What the app shows comes from here, and if
+//     the file is damaged while the app is open, a new one is written from it.
+// FR: Tout ce que contient le fichier, en mémoire. Ce que montre l'appli vient d'ici, et
+//     si le fichier s'abîme pendant que l'appli est ouverte, un nouveau est écrit à
+//     partir de ceci.
+class RecordContents {
+  final Map<RecordKind, Map<String, String>> records;
+  final Map<RecordKind, Set<String>> setAside;
+  final Map<String, String> settings;
+  final Map<String, String> state;
+
+  RecordContents()
+      : records = {for (final kind in RecordKind.values) kind: {}},
+        setAside = {for (final kind in RecordKind.values) kind: {}},
+        settings = {},
+        state = {};
+
+  RecordContents.of(RecordContents other)
+      : records = {
+          for (final kind in RecordKind.values) kind: {...other.records[kind]!},
+        },
+        setAside = {
+          for (final kind in RecordKind.values)
+            kind: {...other.setAside[kind]!},
+        },
+        settings = {...other.settings},
+        state = {...other.state};
+
+  bool get hasRecords =>
+      settings.isNotEmpty ||
+      records.values.any((r) => r.isNotEmpty) ||
+      setAside.values.any((r) => r.isNotEmpty);
+
+  // EN: Whether everything the user entered is the same, text for text. [state] is the
+  //     app's own bookkeeping and is left out.
+  // FR: Si tout ce que l'utilisateur a saisi est identique, texte pour texte. [state]
+  //     est la gestion interne de l'appli et n'est pas comparé.
+  bool sameRecordsAs(RecordContents other) =>
+      mapEquals(settings, other.settings) &&
+      RecordKind.values.every(
+        (kind) =>
+            mapEquals(records[kind], other.records[kind]) &&
+            setEquals(setAside[kind], other.setAside[kind]),
+      );
+}
+
 class RecordStore {
   // EN: Version of the TABLES, kept in the file itself (user_version). The version of
   //     the records' own format stays in StorageService. Raise it only when an older
@@ -69,6 +111,9 @@ class RecordStore {
 
   const RecordStore._(this._db);
 
+  @visibleForTesting
+  Database get database => _db;
+
   // EN: Look at the file without any risk to it. Android's standard handler DELETES a
   //     database file it finds damaged, and sqflite uses that handler when it opens a
   //     file for writing. So a copy is opened, never the file itself; if the copy is
@@ -80,18 +125,27 @@ class RecordStore {
   //     une copie, jamais le fichier même ; si la copie est supprimée, rien n'est
   //     perdu. Le journal l'accompagne : après une écriture interrompue, SQLite en a
   //     besoin pour revenir au dernier état complet.
+  //
+  // EN: [copyTo] is where the copy goes. With [keepSound] a sound copy stays there: it
+  //     is then a complete, checked spare.
+  // FR: [copyTo] est l'emplacement de la copie. Avec [keepSound], une copie saine y
+  //     reste : c'est alors un double complet et vérifié.
   static Future<RecordFileState> inspect(
     DatabaseFactory factory,
-    String path,
-  ) async {
+    String path, {
+    String? copyTo,
+    bool keepSound = false,
+  }) async {
     if (!await File(path).exists()) return RecordFileState.missing;
-    final copy = '$path.check';
-    await _discard(copy);
+    final copy = copyTo ?? '$path.check';
+    await discard(copy);
+    var keep = false;
     try {
       await File(path).copy(copy);
       final journal = File('$path-journal');
       if (await journal.exists()) await journal.copy('$copy-journal');
       final state = await _examine(factory, copy);
+      keep = keepSound && state == RecordFileState.sound;
       // EN: Android does not report a badly damaged file: it deletes it, creates a
       //     blank one in its place and opens that without a word. A file that had
       //     content and now looks empty was therefore damaged. (Seen on Android 16;
@@ -104,21 +158,35 @@ class RecordStore {
           ? RecordFileState.damaged
           : state;
     } finally {
-      await _discard(copy);
+      if (!keep) await discard(copy);
     }
   }
 
+  // EN: For a phone too full to hold a copy: look at the file itself, opened only for
+  //     reading. Android's deleting handler is not used then. Less certain than
+  //     [inspect], since an interrupted write cannot be undone this way.
+  // FR: Pour un téléphone trop plein pour une copie : regarder le fichier même, ouvert
+  //     en lecture seule. Le gestionnaire d'Android qui supprime n'est alors pas
+  //     utilisé. Moins sûr qu'[inspect], car une écriture interrompue ne peut pas être
+  //     annulée ainsi.
+  static Future<RecordFileState> inspectInPlace(
+    DatabaseFactory factory,
+    String path,
+  ) =>
+      _examine(factory, path, readOnly: true);
+
   static Future<RecordFileState> _examine(
     DatabaseFactory factory,
-    String copy,
-  ) async {
+    String copy, {
+    bool readOnly = false,
+  }) async {
     Database? db;
     try {
       // EN: No version given: sqflite then changes nothing in the file.
       // FR: Aucune version donnée : sqflite ne change alors rien dans le fichier.
       db = await factory.openDatabase(
         copy,
-        options: OpenDatabaseOptions(singleInstance: false),
+        options: OpenDatabaseOptions(singleInstance: false, readOnly: readOnly),
       );
       final version = await db.getVersion();
       if (version > schemaVersion) return RecordFileState.newer;
@@ -149,7 +217,9 @@ class RecordStore {
     }
   }
 
-  static Future<void> _discard(String path) async {
+  // EN: Delete a file of ours with everything SQLite may have put beside it.
+  // FR: Supprimer un de nos fichiers avec tout ce que SQLite a pu mettre à côté.
+  static Future<void> discard(String path) async {
     for (final suffix in ['', '-journal', '-wal', '-shm']) {
       final file = File('$path$suffix');
       if (await file.exists()) await file.delete();
@@ -234,36 +304,56 @@ class RecordStore {
   Future<void> save(
     RecordKind kind,
     Map<String, String> records, {
-    List<String> setAside = const [],
+    Iterable<String> setAside = const [],
   }) =>
       _write((txn) => _replace(txn, kind, records, setAside));
 
-  // EN: Write a whole history in ONE step, for the first copy from the old storage:
-  //     either all of it is there or none of it.
+  // EN: Write a whole history in ONE step, for the first copy from the old storage and
+  //     for a new file after damage: either all of it is there or none of it.
   // FR: Écrire tout un historique en UNE étape, pour la première copie depuis l'ancien
-  //     stockage : tout y est, ou rien.
-  Future<void> saveAll({
-    required Map<RecordKind, Map<String, String>> records,
-    Map<RecordKind, List<String>> setAside = const {},
-    Map<String, String> settings = const {},
-    Map<String, String> state = const {},
-  }) =>
-      _write((txn) async {
+  //     stockage et pour un nouveau fichier après un dommage : tout y est, ou rien.
+  Future<void> saveAll(RecordContents contents) => _write((txn) async {
         for (final kind in RecordKind.values) {
           await _replace(
             txn,
             kind,
-            records[kind] ?? const {},
-            setAside[kind] ?? const [],
+            contents.records[kind]!,
+            contents.setAside[kind]!,
           );
         }
-        for (final MapEntry(:key, :value) in settings.entries) {
+        for (final MapEntry(:key, :value) in contents.settings.entries) {
           await _put(txn, 'settings', 'data', key, value);
         }
-        for (final MapEntry(:key, :value) in state.entries) {
+        for (final MapEntry(:key, :value) in contents.state.entries) {
           await _put(txn, 'state', 'value', key, value);
         }
       });
+
+  // EN: Read the whole file.
+  // FR: Lire tout le fichier.
+  Future<RecordContents> readAll() async {
+    final all = RecordContents();
+    for (final kind in RecordKind.values) {
+      for (final row in await _db.query(kind.name, orderBy: 'rowid')) {
+        all.records[kind]![row['id']! as String] = row['data']! as String;
+      }
+      all.setAside[kind]!.addAll(await readSetAside(kind));
+    }
+    for (final row in await _db.query('settings')) {
+      all.settings[row['name']! as String] = row['data']! as String;
+    }
+    for (final row in await _db.query('state')) {
+      all.state[row['name']! as String] = row['value']! as String;
+    }
+    return all;
+  }
+
+  // EN: SQLite's own check of the open file.
+  // FR: La vérification du fichier ouvert par SQLite même.
+  Future<bool> isSound() async {
+    final check = await _db.rawQuery('PRAGMA integrity_check');
+    return check.length == 1 && check.single.values.single == 'ok';
+  }
 
   Future<List<String>> readSetAside(RecordKind kind) async {
     final rows = await _db.query(
@@ -285,8 +375,13 @@ class RecordStore {
 
   Future<String?> readState(String name) => _get('state', 'value', name);
 
-  Future<void> saveState(String name, String? value) =>
-      _write((txn) => _put(txn, 'state', 'value', name, value));
+  // EN: All of [values] in one step.
+  // FR: Toutes les [values] en une étape.
+  Future<void> saveState(Map<String, String> values) => _write((txn) async {
+        for (final MapEntry(:key, :value) in values.entries) {
+          await _put(txn, 'state', 'value', key, value);
+        }
+      });
 
   Future<void> close() => _db.close();
 
@@ -294,7 +389,7 @@ class RecordStore {
     Transaction txn,
     RecordKind kind,
     Map<String, String> records,
-    List<String> setAside,
+    Iterable<String> setAside,
   ) async {
     final rows = await txn.query(kind.name, columns: ['id', 'data']);
     final stored = {

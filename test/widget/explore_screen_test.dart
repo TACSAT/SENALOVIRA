@@ -15,6 +15,8 @@ import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/settings_controller.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
+import '../support/test_storage.dart';
+
 Future<TripRepository> _open(
   WidgetTester tester, {
   List<Trip> trips = const [],
@@ -27,7 +29,7 @@ Future<TripRepository> _open(
     'snowbird.flags.backupReminderShown.v1': true,
     'snowbird.settings.locale.v1': 'en',
   });
-  final storage = StorageService(await SharedPreferences.getInstance());
+  final storage = await openStorage(await SharedPreferences.getInstance());
   final repo = TripRepository(storage);
   for (final t in trips) {
     await repo.addTrip(t);
@@ -146,7 +148,7 @@ void main() {
       'snowbird.flags.backupReminderShown.v1': true,
       'snowbird.settings.locale.v1': 'en',
     });
-    final storage = StorageService(await SharedPreferences.getInstance());
+    final storage = await openStorage(await SharedPreferences.getInstance());
     await tester.pumpWidget(
       MultiProvider(
         providers: [
