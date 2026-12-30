@@ -91,9 +91,34 @@ void main() {
       hasLength(3),
       reason: 'debug, release and profile',
     );
-    for (final word in ['Age range', "Tranche d'âge", 'Rango de edad']) {
-      expect(File('PRIVACY.md').readAsStringSync(), contains('**$word ('));
+    for (final word in ['Age range:', "Tranche d'âge :", 'Rango de edad:']) {
+      expect(File('PRIVACY.md').readAsStringSync(), contains('**$word**'));
     }
+  });
+
+  // EN: The same promise on Android. AgeSignalTest.kt checks the behaviour; this checks
+  //     that the code never touches the answer or sends it anywhere.
+  // FR: La même promesse sur Android. AgeSignalTest.kt vérifie le comportement ; ceci
+  //     vérifie que le code ne touche jamais à la réponse et ne l'envoie nulle part.
+  test('the Android age answer is dropped too', () {
+    final code = File(
+      'android/app/src/main/kotlin/net/teagarden/senalovira/AgeSignal.kt',
+    )
+        .readAsLinesSync()
+        .where((line) => !line.trimLeft().startsWith('//'))
+        .join('\n');
+    expect(code, contains('ApplicableAgeFeature.MANDATORY_SHARING in'));
+    expect(code, contains('noBackupFilesDir'));
+    expect('checkAgeSignals('.allMatches(code), hasLength(1));
+    expect(
+      code,
+      isNot(
+        matches(
+          RegExp('SharedPreferences|MethodChannel|Log\\.|println|write'
+              '|ageLower|ageUpper|ageRangeSource|installId'),
+        ),
+      ),
+    );
   });
 
   // EN: The stores know the app by this ID alone. After the first upload it can never

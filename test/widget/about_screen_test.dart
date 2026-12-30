@@ -3,6 +3,8 @@
 // FR: L'écran À propos nomme l'auteur et ouvre la bonne page pour chaque bouton,
 //     seulement au toucher et dans la langue de l'appli.
 
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -11,7 +13,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:snowbird_in_usa_tracker/config/app_links.dart';
 import 'package:snowbird_in_usa_tracker/l10n/app_localizations.dart';
-import 'package:snowbird_in_usa_tracker/main.dart' show fontLicences;
+import 'package:snowbird_in_usa_tracker/main.dart'
+    show androidLicences, fontLicences;
 import 'package:snowbird_in_usa_tracker/screens/about_screen.dart';
 import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
@@ -100,6 +103,27 @@ void main() {
     expect(
       entry.paragraphs.map((p) => p.text).join(' '),
       contains('Apache License'),
+    );
+  });
+
+  // EN: The versions in the build file and in the licence script must move together.
+  // FR: Les versions du fichier de build et du script des licences vont ensemble.
+  test('the Google libraries bring their licences, on Android only', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    expect(await androidLicences().isEmpty, isTrue);
+
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final names = (await androidLicences().toList()).expand((e) => e.packages);
+    expect(names, contains('Play Core Software Development Kit'));
+
+    final version = RegExp(r'com\.google\.android\.play:age-signals:([\d.]+)')
+        .firstMatch(File('android/app/build.gradle.kts').readAsStringSync())!
+        .group(1);
+    expect(
+      File('tools/collect_android_licences.py').readAsStringSync(),
+      contains('com.google.android.play/age-signals/$version"'),
     );
   });
 }

@@ -18,6 +18,9 @@ On iPhone and iPad, where Apple says the law requires it, the app asks Apple for
 range and drops the answer at once (`ios/Runner/AgeSignal.swift`, added 2026-12-29). Nothing is
 kept or sent, so the "no data collected" answers below stand.
 
+On Android the app asks Google Play in the same way (`AgeSignal.kt`, added 2026-12-29). Google states
+that its library collects no data. The app still has no internet permission.
+
 iOS has no internet permission to withhold, so there the claim rests on the code and libraries.
 
 ## Apple: App Privacy

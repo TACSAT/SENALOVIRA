@@ -32,10 +32,11 @@ backed up, exported or shared.**
   fingerprint or code check: the phone does the check and tells the app only whether it
   passed; no biometric data reaches the app. The app does not use your location: you
   choose every place yourself.
-- **Age range (iPhone and iPad):** some places, such as Texas and California, require apps to
-  ask for the user's age range. Only where Apple says this applies to you, the app asks Apple
-  once on each device, and Apple may ask you before it answers. The app does not keep, use or
-  send the answer: it works the same at every age. It notes on the device only that it has asked.
+- **Age range:** some places, such as Texas and California, require apps to ask for the user's
+  age range. Only where Apple or Google Play says this applies to you, the app asks it for your
+  age range once on each device. Apple may ask you before it answers. The app does not keep,
+  use or send the answer: it works the same at every age. It notes on the device only that it
+  has asked.
 - **Links:** the help and source-code buttons on the About screen open teagarden.net,
   or GitHub, in your browser, and only when you tap them. The app passes the language it is
   using and nothing else. What you send or pay on those sites is covered by their own
@@ -91,12 +92,12 @@ décidez s'ils sont sauvegardés, exportés ou partagés.**
   téléphone qui vérifie et il indique seulement à l'appli si elle a réussi ; aucune donnée
   biométrique n'atteint l'appli. L'appli n'utilise pas votre position : vous choisissez
   vous-même chaque lieu.
-- **Tranche d'âge (iPhone et iPad) :** certains endroits, comme le Texas et la Californie,
-  exigent que les applis demandent la tranche d'âge de l'utilisateur. Seulement là où Apple
-  indique que cela vous concerne, l'appli la demande à Apple une fois par appareil, et Apple
-  peut vous consulter avant de répondre. L'appli ne conserve, n'utilise et ne transmet pas la
-  réponse : elle fonctionne de la même façon à tout âge. Elle note seulement, sur l'appareil,
-  que la demande a été faite.
+- **Tranche d'âge :** certains endroits, comme le Texas et la Californie, exigent que les
+  applis demandent la tranche d'âge de l'utilisateur. Seulement là où Apple ou Google Play
+  indique que cela vous concerne, l'appli la lui demande une fois par appareil. Apple peut vous
+  consulter avant de répondre. L'appli ne conserve, n'utilise et ne transmet pas la réponse :
+  elle fonctionne de la même façon à tout âge. Elle note seulement, sur l'appareil, que la
+  demande a été faite.
 - **Liens :** les boutons d'aide et de code source de l'écran « À propos » ouvrent
   teagarden.net, ou GitHub, dans votre navigateur, et seulement quand vous les touchez. L'appli transmet
   la langue utilisée et rien d'autre. Ce que vous envoyez ou payez sur ces sites relève de
@@ -153,9 +154,9 @@ registros se incluyen en una copia de seguridad, se exportan o se comparten.**
   verificación de rostro, huella o código del propio teléfono: el teléfono la hace y solo le
   dice a la app si fue correcta; ningún dato biométrico llega a la app. La app no usa su
   ubicación: usted elige cada lugar.
-- **Rango de edad (iPhone y iPad):** algunos lugares, como Texas y California, exigen que las
-  apps pregunten el rango de edad del usuario. Solo donde Apple indica que esto se aplica a
-  usted, la app se lo pregunta a Apple una vez en cada dispositivo, y Apple puede consultarle
+- **Rango de edad:** algunos lugares, como Texas y California, exigen que las apps pregunten el
+  rango de edad del usuario. Solo donde Apple o Google Play indica que esto se aplica a usted,
+  la app se lo pregunta a ese servicio una vez en cada dispositivo. Apple puede consultarle
   antes de responder. La app no guarda, usa ni envía la respuesta: funciona igual a cualquier
   edad. En el dispositivo solo anota que ya hizo la pregunta.
 - **Enlaces:** los botones de ayuda y de código fuente de la pantalla “Acerca de” abren

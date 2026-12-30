@@ -515,7 +515,7 @@ Where this differs from a tick above, this section governs.
   up-to-date libraries (`REQUIREMENTS-places.md` section 17, decision 12). The public roadmap
   at `teagarden.net/apps/days/roadmap` shows the same.
 - **Built since (2026-12-29):** journeys, other windows per place, the Spanish draft, the icon,
-  the public privacy page, the licences page and the age signal on iOS.
+  the public privacy page, the licences page and the age signal on iOS and Android.
 - **Open:** the fluent reviews of the French and the Spanish draft, testing on real phones, the
-  trial by travellers, the Android signing key, the age signal on Android, and the remaining
+  trial by travellers, the Android signing key, and the remaining
   dependency upgrades. The iPhone and iPad version comes first, in the United States and Canada.
