@@ -415,7 +415,8 @@ what is still missing.
       country (STY-9)"; `test/state/places_entry_test.dart`: "two regions, same country, same
       total"._
 - [x] A single-country user sees no extra steps beyond choosing the country once.
-      _A new stay and a new day visit start on the last place (owner decision 2026-11-28).
+      _A new stay and a new day visit start on the last place (owner decision 2026-11-28); one that
+      happened starts on the last recorded place, never a planned one (issue #44, 2026-12-29).
       `test/widget/places_entry_test.dart`: "a first stay on a new install asks for its place
       once" and "a day visit asks for its place once, then starts on it"._
 - [x] US-only export contains no other place.

@@ -336,5 +336,18 @@ void main() {
         .addVisit(DayVisit.create(date: DateTime(2026, 4, 1), place: _yt));
     expect(repo.recentPlaces(), [_yt, _on, _ny]);
     expect(repo.recentPlaces(limit: 1), [_yt]);
+
+    // EN: Plans count as used places, but can be left out (issue #44).
+    // FR: Les projets comptent comme lieux utilisés, mais peuvent être écartés
+    //     (issue n° 44).
+    await repo.addVisit(
+      DayVisit.create(
+        date: DateTime(2026, 5, 1),
+        place: _ny,
+        status: TripStatus.planned,
+      ),
+    );
+    expect(repo.recentPlaces(), [_ny, _yt, _on]);
+    expect(repo.recentPlaces(recordedOnly: true), [_yt, _on, _ny]);
   });
 }

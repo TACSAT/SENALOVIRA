@@ -58,14 +58,14 @@ class TripEditScreen extends StatefulWidget {
 
   // EN: Starting values for a NEW stay. "Add next stop" (STY-2) passes the
   //     previous stay's departure as [initialArrival], so a border crossing is
-  //     entered once, not twice. [initialPlace] defaults to the most recently
-  //     used place: a user who only ever tracks one country chooses it once
-  //     (section 18).
+  //     entered once, not twice. [initialPlace] defaults to the last recorded
+  //     place (or planned one, for a plan): a user who only ever tracks one
+  //     country chooses it once (section 18).
   // FR: Valeurs de départ d'un NOUVEAU séjour. « Ajouter l'étape suivante »
   //     (STY-2) passe le départ du séjour précédent comme [initialArrival], afin
   //     qu'un passage de frontière soit saisi une fois, pas deux. [initialPlace]
-  //     vaut par défaut le dernier lieu utilisé : un utilisateur qui ne suit
-  //     qu'un pays le choisit une seule fois (section 18).
+  //     vaut par défaut le dernier lieu consigné (ou prévu, pour un projet) : un
+  //     utilisateur qui ne suit qu'un pays le choisit une seule fois (section 18).
   final DateTime? initialArrival;
   final TripStatus? initialStatus;
   final Place? initialPlace;
@@ -106,6 +106,11 @@ class _TripEditScreenState extends State<TripEditScreen> {
   //     utilisateur, jusqu'à ce qu'il soit choisi.
   Place? _place;
   late final TextEditingController _placeName;
+
+  // EN: True while the place is only our suggestion, not the user's choice.
+  // FR: Vrai tant que le lieu n'est que notre suggestion, pas le choix de
+  //     l'utilisateur.
+  bool _placeIsDefault = false;
 
   // EN: Days worked during this stay (section 7). Edited only when work is
   //     turned on; otherwise the saved plan is left exactly as it was.
@@ -186,10 +191,9 @@ class _TripEditScreenState extends State<TripEditScreen> {
       _arrival = widget.initialArrival;
       _status = widget.initialStatus ?? TripStatus.actual;
     }
-    final recent = context.read<TripRepository>().recentPlaces(limit: 1);
-    _place = e?.place ??
-        widget.initialPlace ??
-        (recent.isEmpty ? null : recent.first);
+    _place = e?.place ?? widget.initialPlace;
+    _placeIsDefault = _place == null;
+    _place ??= context.read<TripRepository>().startingPlace(_status);
     _placeName = TextEditingController(text: e?.placeName ?? '');
 
     _entryTz = TextEditingController(text: e?.arrivalInfo?.timeZone ?? '');
@@ -288,6 +292,17 @@ class _TripEditScreenState extends State<TripEditScreen> {
                 onSelectionChanged: (s) => setState(() {
                   _status = s.first;
                   _clearErrors();
+                  // EN: A suggestion taken from a plan must not become a record.
+                  //     A place chosen, or named under Elsewhere, is left alone.
+                  // FR: Une suggestion tirée d'un projet ne doit pas devenir un
+                  //     fait consigné. Un lieu choisi, ou nommé sous Ailleurs,
+                  //     reste tel quel.
+                  if (_status == TripStatus.actual &&
+                      _placeIsDefault &&
+                      _placeName.text.trim().isEmpty) {
+                    _place =
+                        context.read<TripRepository>().startingPlace(_status);
+                  }
                 }),
               ),
               const SizedBox(height: 16),
@@ -493,6 +508,7 @@ class _TripEditScreenState extends State<TripEditScreen> {
     if (picked == null) return;
     setState(() {
       _place = picked;
+      _placeIsDefault = false;
       _placeError = null;
     });
   }

@@ -120,10 +120,18 @@ class TripRepository extends ChangeNotifier {
   // FR: Les lieux utilisés le plus récemment en premier (séjours et visites), au
   //     plus [limit] : proposés en tête du sélecteur (PLC-9), pour qu'un trajet
   //     habituel ne demande qu'un toucher.
-  List<Place> recentPlaces({int limit = 5}) {
+  // EN: With [recordedOnly], plans are left out: they say where someone means to
+  //     go, not where they have been.
+  // FR: Avec [recordedOnly], les projets sont écartés : ils disent où l'on compte
+  //     aller, pas où l'on a été.
+  List<Place> recentPlaces({int limit = 5, bool recordedOnly = false}) {
+    bool used(TripStatus status) =>
+        !recordedOnly || status == TripStatus.actual;
     final dated = [
-      for (final t in _trips) (t.arrivalDate, t.place),
-      for (final v in _visits) (v.date, v.place),
+      for (final t in _trips)
+        if (used(t.status)) (t.arrivalDate, t.place),
+      for (final v in _visits)
+        if (used(v.status)) (v.date, v.place),
     ]..sort((a, b) => b.$1.compareTo(a.$1));
     final seen = <Place>[];
     for (final (_, place) in dated) {
@@ -132,6 +140,20 @@ class TripRepository extends ChangeNotifier {
     }
     return seen;
   }
+
+  // EN: The place a new entry starts on, shown in the form and free to change. One
+  //     that happened starts on the last place really recorded, never on a plan,
+  //     which could slip a wrong place into the history (issue #44). A plan starts
+  //     on the latest place of either kind. Null means the form must ask.
+  // FR: Le lieu de départ d'une nouvelle saisie, montré dans le formulaire et libre
+  //     d'être changé. Une saisie réelle part du dernier lieu vraiment consigné,
+  //     jamais d'un projet, qui pourrait glisser un mauvais lieu dans l'historique
+  //     (issue n° 44). Un projet part du lieu le plus récent, réel ou prévu. Null :
+  //     le formulaire doit demander.
+  Place? startingPlace(TripStatus status) => recentPlaces(
+        limit: 1,
+        recordedOnly: status == TripStatus.actual,
+      ).firstOrNull;
 
   // EN: Journey names in use (STY-11), the most recently started first, so the
   //     editor suggests the current journey before old ones. Names match

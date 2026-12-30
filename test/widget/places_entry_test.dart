@@ -22,6 +22,7 @@ import 'package:snowbird_in_usa_tracker/screens/place_picker_screen.dart';
 import 'package:snowbird_in_usa_tracker/screens/split_stay_screen.dart';
 import 'package:snowbird_in_usa_tracker/screens/trip_edit_screen.dart';
 import 'package:snowbird_in_usa_tracker/screens/trip_list_screen.dart';
+import 'package:snowbird_in_usa_tracker/screens/visits_screen.dart';
 import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
@@ -350,5 +351,122 @@ void main() {
     );
     handle.dispose();
     expect(trips.tripCount, 1, reason: 'a visit is not a stay');
+  });
+
+  // EN: Issue #44: a plan is not a record. A stay or visit that happened starts on
+  //     the last place really recorded, so a future plan cannot slip a wrong place
+  //     into the history; the planned place stays one tap away in the chooser.
+  // FR: Issue n° 44 : un projet n'est pas un fait consigné. Un séjour ou une visite
+  //     qui a eu lieu part du dernier lieu réellement consigné ; un projet futur ne
+  //     peut donc pas glisser un mauvais lieu dans l'historique, et le lieu prévu
+  //     reste à un toucher dans le sélecteur.
+  group('the starting place of a new entry (issue #44)', () {
+    const recorded = 'Ontario, Canada';
+    const planned = 'Mexico';
+
+    Future<void> addStay(
+      TripRepository trips,
+      TripStatus status,
+      Place place,
+      int daysFromNow,
+    ) =>
+        trips.addTrip(
+          Trip.create(
+            arrivalDate: _daysAgo(-daysFromNow),
+            departureDate: _daysAgo(-daysFromNow - 5),
+            status: status,
+            place: place,
+          ),
+        );
+
+    Future<void> open(
+      WidgetTester tester,
+      Widget screen, {
+      bool withRecord = true,
+    }) async {
+      final (storage, trips) = await _setUp(tester);
+      if (withRecord) {
+        await addStay(trips, TripStatus.actual, Place.parse('CA-ON'), -30);
+      }
+      await addStay(trips, TripStatus.planned, Place.mexico, 60);
+      await tester.pumpWidget(_wrap(storage, trips, home: screen));
+      await tester.pumpAndSettle();
+    }
+
+    for (final (name, screen) in [
+      ('stay', const TripEditScreen()),
+      ('day visit', const VisitEditScreen()),
+    ]) {
+      testWidgets('an actual $name starts on the recorded place',
+          (tester) async {
+        await open(tester, screen);
+        expect(find.text(recorded), findsOneWidget);
+        expect(find.text(planned), findsNothing);
+      });
+
+      testWidgets('with only plans, an actual $name asks for its place',
+          (tester) async {
+        await open(tester, screen, withRecord: false);
+        expect(find.text(planned), findsNothing);
+        await tester.tap(find.text('Place'));
+        await tester.pumpAndSettle();
+        expect(find.text('Recent'), findsOneWidget);
+        expect(find.text(planned), findsWidgets, reason: 'still offered');
+      });
+
+      testWidgets('a place chosen by hand survives a change to actual: $name',
+          (tester) async {
+        await open(tester, screen);
+        await tester.tap(find.text('Planned'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Place'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(planned).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Actual'));
+        await tester.pumpAndSettle();
+        expect(find.text(planned), findsOneWidget);
+      });
+    }
+
+    // EN: "Add next stop" on a plan opens the form as planned; switching it to
+    //     actual must not keep a place that only came from a plan.
+    // FR: « Ajouter l'étape suivante » sur un projet ouvre le formulaire en
+    //     « planifié » ; le passer à « réel » ne doit pas garder un lieu qui ne
+    //     venait que d'un projet.
+    testWidgets('a planned stay starts on the plan until it becomes actual',
+        (tester) async {
+      await open(
+        tester,
+        const TripEditScreen(initialStatus: TripStatus.planned),
+      );
+      expect(find.text(planned), findsOneWidget);
+      await tester.tap(find.text('Actual'));
+      await tester.pumpAndSettle();
+      expect(find.text(recorded), findsOneWidget);
+      expect(find.text(planned), findsNothing);
+    });
+
+    testWidgets('a given place and a saved place are kept', (tester) async {
+      await open(tester, const TripEditScreen(initialPlace: Place.mexico));
+      expect(find.text(planned), findsOneWidget);
+      await tester.tap(find.text('Planned'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Actual'));
+      await tester.pumpAndSettle();
+      expect(find.text(planned), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      final plan = Trip.create(
+        arrivalDate: _daysAgo(3),
+        departureDate: _daysAgo(1),
+        status: TripStatus.planned,
+        place: Place.mexico,
+      );
+      await open(tester, TripEditScreen(existing: plan));
+      await tester.tap(find.text('Actual'));
+      await tester.pumpAndSettle();
+      expect(find.text(planned), findsOneWidget, reason: 'confirming a plan');
+    });
   });
 }
