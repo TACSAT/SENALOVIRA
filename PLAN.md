@@ -520,9 +520,9 @@ Where this differs from a tick above, this section governs.
   trial by travellers, the Android signing key, and the remaining
   dependency upgrades. The iPhone and iPad version comes first, in the United States and Canada.
 
-## Recommendations from issues #39 and #40 (2026-12-29)
+## Recommendations from issues #39, #40 and #42 to #44 (2026-12-29)
 
-**Status: proposed.** Nothing here is in scope until the owner approves it. Both issues were
+**Status: proposed.** Nothing here is in scope until the owner approves it. The issues were
 checked against the code and the requirements above. Sizes: S (small), M (medium), L (large).
 
 ### Before the first public release
@@ -535,9 +535,14 @@ checked against the code and the requirements above. Sizes: S (small), M (medium
 | R4 | Ask before deleting a day visit | FR-21 already requires it for destructive actions | S |
 | R5 | Remove leftover export files at launch, and when creating a file fails | `PRIVACY.md` says the copy is deleted once sharing ends; one left by a failure stays until the next export | S |
 | R6 | Say in `PRIVACY.md` that a recovery copy of unreadable records can outlast deletion in the app, until uninstall | The policy does not mention these copies | S |
+| R7 | "Reached as of today" counts recorded days only; a forecast that depends on plans says so, and points out past plans not yet confirmed (#42) | NFR-4. Today a plan nobody confirmed can make a target look reached | M |
+| R8 | The export preview matches the chosen format, above all the day-by-day file, which covers fixed dates and leaves out notes and crossing details (#43) | EXP-6. The preview describes the saved stays whatever the format | S to M |
+| R9 | Export errors in plain words, with a retry or the plain-text file, never the raw error text (#43) | NFR-5 | S |
+| R10 | A new actual stay or visit starts on the last recorded place, never on a planned one (#44) | NFR-4. A future plan can fill in the wrong place today | S |
 | ✅ | Screen readers can open regions and mark work days | FR-21. Merged 2026-12-29 (PR #41) | S |
 
-Suggested order: R1, R2, R4, R5 and R6, then R3.
+Suggested order: what can make a figure wrong or misleading first (R1, R7, R10), then R2, R8 and
+R9, then the small ones (R4, R5, R6), then R3.
 
 ### Owner decisions
 
@@ -551,6 +556,8 @@ Suggested order: R1, R2, R4, R5 and R6, then R3.
 
 ### After the first release
 
+- **Edit a day visit in place (#42),** including confirming a planned one, instead of deleting it and
+  entering it again (M).
 - **Erase everything:** one confirmed action that also removes recovery copies and pending
   reminders (M).
 - **Large text:** follow Android's uneven scaling exactly, and a list instead of the calendar where
