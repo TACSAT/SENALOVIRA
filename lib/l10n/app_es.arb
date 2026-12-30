@@ -220,6 +220,8 @@
   "errorSplitDate": "Elija una fecha dentro de la estancia.",
   "visitsTitle": "Visitas de un día",
   "visitsExplain": "Una visita de un día es una parte del día en otro lugar, sin mudarse allí: trabajo, compras o una cita. Cuenta como un día de presencia en ese lugar, sin registrar una estancia de ida y otra de vuelta.",
+  "editVisit": "Editar visita de un día",
+  "deleteVisitConfirm": "¿Eliminar la visita de un día del {date}: {place}? Esta acción no se puede deshacer.",
   "visitsEmpty": "No hay visitas de un día registradas.",
   "addVisit": "Agregar visita",
   "deleteVisit": "Eliminar visita de un día",

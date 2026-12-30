@@ -935,6 +935,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'A day visit is part of a day in another place, without moving there: work, shopping or an appointment. It counts as a day present there, without a stay out and a stay back.';
 
   @override
+  String get editVisit => 'Edit day visit';
+
+  @override
+  String deleteVisitConfirm(String date, String place) {
+    return 'Delete the day visit on $date: $place? This cannot be undone.';
+  }
+
+  @override
   String get visitsEmpty => 'No day visits recorded.';
 
   @override

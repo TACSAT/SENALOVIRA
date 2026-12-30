@@ -1420,6 +1420,18 @@ abstract class AppLocalizations {
   /// **'A day visit is part of a day in another place, without moving there: work, shopping or an appointment. It counts as a day present there, without a stay out and a stay back.'**
   String get visitsExplain;
 
+  /// Title of the form when correcting a day visit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit day visit'**
+  String get editVisit;
+
+  /// Confirm-delete dialog body; the date and the place name are already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the day visit on {date}: {place}? This cannot be undone.'**
+  String deleteVisitConfirm(String date, String place);
+
   /// Empty day visits list.
   ///
   /// In en, this message translates to:

@@ -792,6 +792,16 @@
   "@visitsTitle": {"description": "Title of the day visits screen."},
   "visitsExplain": "A day visit is part of a day in another place, without moving there: work, shopping or an appointment. It counts as a day present there, without a stay out and a stay back.",
   "@visitsExplain": {"description": "Explanation at the top of the day visits screen."},
+  "editVisit": "Edit day visit",
+  "@editVisit": {"description": "Title of the form when correcting a day visit."},
+  "deleteVisitConfirm": "Delete the day visit on {date}: {place}? This cannot be undone.",
+  "@deleteVisitConfirm": {
+    "description": "Confirm-delete dialog body; the date and the place name are already formatted.",
+    "placeholders": {
+      "date": { "type": "String" },
+      "place": { "type": "String" }
+    }
+  },
   "visitsEmpty": "No day visits recorded.",
   "@visitsEmpty": {"description": "Empty day visits list."},
   "addVisit": "Add day visit",
