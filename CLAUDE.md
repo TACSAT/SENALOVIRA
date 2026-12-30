@@ -147,7 +147,9 @@ the app never judges, but it computes any published formula the user could do by
   `MaterialApp.builder`; it locks at start and on `paused`/`hidden` (never `inactive`, which the
   prompt itself causes). `services/device_auth.dart` is the interface (`LocalDeviceAuth` real,
   tests pass a fake through `SnowBirdApp(deviceAuth:)`). Android needs `FlutterFragmentActivity`
-  and AppCompat themes; the APK permission allowlist includes USE_BIOMETRIC and USE_FINGERPRINT.
+  and AppCompat themes. The app-switcher picture is hidden natively (`SceneDelegate.swift`,
+  `MainActivity.kt`), which read the setting's stored key: keep the names in step. With the lock,
+  reminders hide their details unless switched off (`SettingsController.remindersHidden`). The APK permission allowlist includes USE_BIOMETRIC and USE_FINGERPRINT.
 - Age signal, iOS: `ios/Runner/AgeSignal.swift`, started by `SceneDelegate`. Asks Apple
   for the age range once per device, only when Apple reports that the law requires it, and
   drops the answer (never stored, logged or sent to Dart; `identity_test.dart` checks). Needs

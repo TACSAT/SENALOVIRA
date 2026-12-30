@@ -102,7 +102,11 @@ class StorageService {
   //     stored: no biometric data ever reaches the app.
   // FR: Si le verrouillage facultatif est activé (WRK-11). Seul l'interrupteur
   //     est enregistré : aucune donnée biométrique n'atteint jamais l'appli.
+  // EN: Also read by SceneDelegate.swift and MainActivity.kt: change them together.
+  // FR: Aussi lue par SceneDelegate.swift et MainActivity.kt : les changer ensemble.
   static const _kAppLockKey = 'snowbird.settings.appLock.v1';
+  static const _kHideReminderDetailsKey =
+      'snowbird.settings.hideReminderDetails.v1';
   // EN: Which places are unfolded in the days present table (section 6). A lost value
   //     only folds them again.
   // FR: Quels lieux sont dépliés dans le tableau des jours de présence (section 6). Une
@@ -629,6 +633,12 @@ class StorageService {
 
   Future<void> setAppLock(bool value) =>
       _write(() => _prefs.setBool(_kAppLockKey, value));
+
+  bool get hideReminderDetails =>
+      _prefs.getBool(_kHideReminderDetailsKey) ?? true;
+
+  Future<void> setHideReminderDetails(bool value) =>
+      _write(() => _prefs.setBool(_kHideReminderDetailsKey, value));
 
   // EN: In the database, under the names they had in the settings file. A damaged value
   //     only falls back to the default (automatic table, home off), which changes no

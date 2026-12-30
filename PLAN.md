@@ -540,9 +540,9 @@ checked against the code and the requirements above. Sizes: S (small), M (medium
 |---|---|---|---|
 | ✅ R1 (PR #49) | A warning that stays on totals, what-if results and exports while some records cannot be read or come from a newer version | FR-13, NFR-4. Today it is one message at launch, so a wrong total or export can look complete | M |
 | ✅ R2 (PR #53) | Each reminder shows whether it is scheduled, blocked by the phone's permission, failed, or waiting (only the next 60 are scheduled) | FR-9, FR-19. Failures are silent today | M |
-| R3 | App lock: hide the app-switcher preview, and drop keyboard focus behind the lock | WRK-11. The lock covers the screen but not these two | M |
+| ✅ R3 (with D2) | App lock: hide the app-switcher preview, and drop keyboard focus behind the lock | WRK-11. The lock covers the screen but not these two | M |
 | ✅ R4 (PR #50) | Ask before deleting a day visit | FR-21 already requires it for destructive actions | S |
-| ✅ R5 | Remove leftover export files at launch, and when creating a file fails | `PRIVACY.md` says the copy is deleted once sharing ends; one left by a failure stays until the next export | S |
+| ✅ R5 (PR #56) | Remove leftover export files at launch, and when creating a file fails | `PRIVACY.md` says the copy is deleted once sharing ends; one left by a failure stays until the next export | S |
 | ✅ R6 (with D1) | Say in `PRIVACY.md` that a recovery copy of unreadable records can outlast deletion in the app, until uninstall | The policy does not mention these copies | S |
 | ✅ R7 (PR #48) | "Reached as of today" counts recorded days only; a forecast that depends on plans says so, and points out past plans not yet confirmed (#42) | NFR-4. Today a plan nobody confirmed can make a target look reached | M |
 | ✅ R8 (PR #54) | The export preview matches the chosen format, above all the day-by-day file, which covers fixed dates and leaves out notes and crossing details (#43) | EXP-6. The preview describes the saved stays whatever the format | S to M |
@@ -569,7 +569,8 @@ the small ones (R5, R6), then R3 with D2.
   privacy page.
 - **D2, reminder text: hide the details when the app lock is on.** A setting controls it, on by
   default with the lock. Hidden reminders name no place, label or number of days. `PRIVACY.md` and
-  the teagarden.net privacy page change with it.
+  the teagarden.net privacy page change with it. **Built 2026-12-30**; hidden reminders name no
+  date either.
 
 ### After the first release
 

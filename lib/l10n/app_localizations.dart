@@ -2493,6 +2493,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share as plain text'**
   String get exportSharePlainText;
+
+  /// Switch under the app lock, on by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide details in reminders'**
+  String get lockHideReminders;
+
+  /// Explains the switch that hides reminder details.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders then name no place, alert, date or number of days, for example on the lock screen.'**
+  String get lockHideRemindersHelper;
+
+  /// Notification title when details are hidden. Must reveal nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get alertHiddenTitle;
+
+  /// Notification body when details are hidden. Must reveal nothing about days, places or targets.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {appName} to see it.'**
+  String alertHiddenBody(String appName);
 }
 
 class _AppLocalizationsDelegate

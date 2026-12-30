@@ -1169,5 +1169,14 @@
   "exportRetry": "Try again",
   "@exportRetry": {"description": "Button: repeat the same export."},
   "exportSharePlainText": "Share as plain text",
-  "@exportSharePlainText": {"description": "Button: share the plain-text record instead."}
+  "@exportSharePlainText": {"description": "Button: share the plain-text record instead."},
+
+  "lockHideReminders": "Hide details in reminders",
+  "@lockHideReminders": {"description": "Switch under the app lock, on by default."},
+  "lockHideRemindersHelper": "Reminders then name no place, alert, date or number of days, for example on the lock screen.",
+  "@lockHideRemindersHelper": {"description": "Explains the switch that hides reminder details."},
+  "alertHiddenTitle": "Reminder",
+  "@alertHiddenTitle": {"description": "Notification title when details are hidden. Must reveal nothing."},
+  "alertHiddenBody": "Open {appName} to see it.",
+  "@alertHiddenBody": {"description": "Notification body when details are hidden. Must reveal nothing about days, places or targets.", "placeholders": {"appName": {"type": "String"}}}
 }

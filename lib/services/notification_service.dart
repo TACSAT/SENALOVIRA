@@ -52,6 +52,7 @@ import 'package:intl/intl.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'package:snowbird_in_usa_tracker/config/app_identity.dart';
 import 'package:snowbird_in_usa_tracker/screens/place_names.dart';
 import 'package:snowbird_in_usa_tracker/l10n/app_localizations.dart';
 import 'package:snowbird_in_usa_tracker/models/day_alert.dart';
@@ -65,7 +66,15 @@ class NotificationService implements AlertScheduler {
   //     téléphone.
   final Locale? Function()? _locale;
 
-  NotificationService({Locale? Function()? locale}) : _locale = locale;
+  // EN: Whether reminders must say nothing of the record (D2), read at each scheduling.
+  // FR: Si les rappels ne doivent rien dire de la fiche (D2), lu à chaque planification.
+  final bool Function() _hidden;
+
+  NotificationService({Locale? Function()? locale, bool Function()? hidden})
+      : _locale = locale,
+        _hidden = hidden ?? _never;
+
+  static bool _never() => false;
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -336,6 +345,17 @@ class NotificationService implements AlertScheduler {
   (String, String) textFor(ScheduledAlert entry) {
     final alert = entry.alert;
     final strings = _localizations();
+
+    // EN: A lock screen is read by whoever is near. No place, name, number or date, not
+    //     even whether the target counts days worked.
+    // FR: Un écran verrouillé est lu par qui est à côté. Ni lieu, ni nom, ni nombre, ni
+    //     date, pas même si la cible compte des jours travaillés.
+    if (_hidden()) {
+      return (
+        strings.alertHiddenTitle,
+        strings.alertHiddenBody(AppIdentity.name),
+      );
+    }
 
     // EN: Neutral copy, always framed as the user's own target. When the user
     //     asked for advance notice, the body names the projected date instead

@@ -98,8 +98,10 @@ void main() async {
   //     l'utilisateur crée sa première alerte. Si init échoue (p. ex. une
   //     plateforme non prise en charge), le service se dégrade en no-op et le
   //     reste de l'appli n'est pas affecté.
-  final notificationService =
-      NotificationService(locale: () => settingsController.locale);
+  final notificationService = NotificationService(
+    locale: () => settingsController.locale,
+    hidden: () => settingsController.remindersHidden,
+  );
   await notificationService.init();
 
   final alertRepository = AlertRepository(
@@ -109,17 +111,19 @@ void main() async {
   );
 
   // EN: Bring the OS schedule up to date now, whenever the app returns to the front,
-  //     and when the language changes (see AlertRepository.refresh). Not awaited: the
+  //     and when the language or the hiding of details changes (see AlertRepository.refresh). Not awaited: the
   //     first screen must not wait for the notification stack.
   // FR: Mettre à jour l'horaire de l'OS maintenant, à chaque retour à l'avant-plan et
-  //     au changement de langue (voir AlertRepository.refresh). Sans attente : le
+  //     au changement de langue ou du masquage des détails (voir AlertRepository.refresh). Sans attente : le
   //     premier écran ne doit pas dépendre de la pile de notifications.
   unawaited(alertRepository.refresh());
   AppLifecycleListener(onResume: alertRepository.refresh);
-  var language = settingsController.locale;
+  (Locale?, bool) wording() =>
+      (settingsController.locale, settingsController.remindersHidden);
+  var scheduled = wording();
   settingsController.addListener(() {
-    if (settingsController.locale == language) return;
-    language = settingsController.locale;
+    if (wording() == scheduled) return;
+    scheduled = wording();
     unawaited(alertRepository.refresh());
   });
 

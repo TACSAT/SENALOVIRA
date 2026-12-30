@@ -401,5 +401,10 @@
   "exportFailedStorage": "La exportación no funcionó: el teléfono no tiene espacio libre. Sus datos no se vieron afectados. Libere espacio e inténtelo de nuevo.",
   "exportFailedPlainText": "También puede compartir el registro como texto simple: contiene la misma información.",
   "exportRetry": "Intentar de nuevo",
-  "exportSharePlainText": "Compartir como texto simple"
+  "exportSharePlainText": "Compartir como texto simple",
+
+  "lockHideReminders": "Ocultar los detalles de los recordatorios",
+  "lockHideRemindersHelper": "Los recordatorios no mencionan entonces ningún lugar, alerta, fecha ni número de días, por ejemplo en la pantalla de bloqueo.",
+  "alertHiddenTitle": "Recordatorio",
+  "alertHiddenBody": "Abra {appName} para verlo."
 }
