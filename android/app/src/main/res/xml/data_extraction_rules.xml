@@ -9,9 +9,9 @@
          sauvegardé. Le nom du dossier vient de lib/services/record_files.dart. -->
 <data-extraction-rules>
     <cloud-backup>
-        <exclude domain="database" path="not-in-backup/" />
+        <exclude domain="root" path="databases/not-in-backup/" />
     </cloud-backup>
     <device-transfer>
-        <exclude domain="database" path="not-in-backup/" />
+        <exclude domain="root" path="databases/not-in-backup/" />
     </device-transfer>
 </data-extraction-rules>

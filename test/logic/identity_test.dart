@@ -144,7 +144,7 @@ void main() {
       for (final rule in excluded) {
         expect(
           rule.group(0),
-          '<exclude domain="database" path="$folder/" />',
+          '<exclude domain="root" path="databases/$folder/" />',
         );
       }
       expect(rules, isNot(contains('<include')));
