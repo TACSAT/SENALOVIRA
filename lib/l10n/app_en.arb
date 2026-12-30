@@ -1056,7 +1056,7 @@
   "@exportPreviewWorkNo": {"description": "Preview: work left out."},
   "exportPreviewHome": "Days assumed at home: included, shown apart",
   "@exportPreviewHome": {"description": "Preview: the home base figures."},
-  "exportFormatsHeading": "Share or print",
+  "exportFormatsHeading": "Format",
   "@exportFormatsHeading": {"description": "Heading above the export formats."},
   "exportAsLedger": "Day-by-day ledger (CSV)",
   "@exportAsLedger": {"description": "Export the day-by-day ledger (EXP-5)."},
@@ -1149,5 +1149,22 @@
   "alertDeliveryWaiting": "Reminder waiting: only the next {count} can be scheduled at once. Open the app after an earlier one arrives to schedule more.",
   "@alertDeliveryWaiting": {"description": "Under an alert: beyond the scheduling limit; count is always 60.", "placeholders": {"count": {"type": "int"}}},
   "alertDeliveryPassed": "The time you chose for this reminder has passed.",
-  "@alertDeliveryPassed": {"description": "Under an alert: the target date is today or later, but the delivery time is behind us (already delivered, or the alert was created too late)."}
+  "@alertDeliveryPassed": {"description": "Under an alert: the target date is today or later, but the delivery time is behind us (already delivered, or the alert was created too late)."},
+
+  "exportShare": "Share",
+  "@exportShare": {"description": "Button on the export screen: opens the phone's share sheet with the chosen format."},
+  "exportPreviewTotals": "Day totals: this calendar year, the last 365 days and last calendar year",
+  "@exportPreviewTotals": {"description": "Export preview: the record carries day totals."},
+  "exportPreviewWorkDetails": "{count, plural, =1{The purpose, job or contract of 1 stay} other{The purpose, job or contract of {count} stays}}",
+  "@exportPreviewWorkDetails": {"description": "Export preview, only when days worked are added: stays whose purpose or job is written.", "placeholders": {"count": {"type": "int"}}},
+  "exportPreviewEveryDate": "Every date from {from} to {to}",
+  "@exportPreviewEveryDate": {"description": "Export preview of the day-by-day file: its fixed period.", "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "exportPreviewRecordedDays": "{count, plural, =0{No day with a recorded place} =1{1 day with a recorded place} other{{count} days with a recorded place}}",
+  "@exportPreviewRecordedDays": {"description": "Export preview of the day-by-day file.", "placeholders": {"count": {"type": "int"}}},
+  "exportPreviewAssumedDays": "{count, plural, =1{1 day assumed at home} other{{count} days assumed at home}}",
+  "@exportPreviewAssumedDays": {"description": "Export preview of the day-by-day file.", "placeholders": {"count": {"type": "int"}}},
+  "exportPreviewNotRecordedDays": "{count, plural, =1{1 day marked as not recorded} other{{count} days marked as not recorded}}",
+  "@exportPreviewNotRecordedDays": {"description": "Export preview of the day-by-day file.", "placeholders": {"count": {"type": "int"}}},
+  "exportPreviewLedgerLeavesOut": "Not included: planned stays and visits, names, notes and crossing details",
+  "@exportPreviewLedgerLeavesOut": {"description": "Export preview of the day-by-day file: what it never holds."}
 }

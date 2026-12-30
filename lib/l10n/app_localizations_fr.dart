@@ -1448,7 +1448,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Jours présumés au domicile : inclus, affichés à part';
 
   @override
-  String get exportFormatsHeading => 'Partager ou imprimer';
+  String get exportFormatsHeading => 'Format';
 
   @override
   String get exportAsLedger => 'Registre jour par jour (CSV)';
@@ -1614,4 +1614,68 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get alertDeliveryPassed =>
       'L\'heure choisie pour ce rappel est passée.';
+
+  @override
+  String get exportShare => 'Partager';
+
+  @override
+  String get exportPreviewTotals =>
+      'Totaux de jours : cette année civile, les 365 derniers jours et l\'année civile précédente';
+
+  @override
+  String exportPreviewWorkDetails(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Le but, l\'emploi ou le contrat de $count séjours',
+      one: 'Le but, l\'emploi ou le contrat d\'un séjour',
+      zero: 'Aucun but, emploi ou contrat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportPreviewEveryDate(String from, String to) {
+    return 'Chaque date du $from au $to';
+  }
+
+  @override
+  String exportPreviewRecordedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours avec un lieu enregistré',
+      one: '1 jour avec un lieu enregistré',
+      zero: 'Aucun jour avec un lieu enregistré',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportPreviewAssumedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours présumés au domicile',
+      one: '1 jour présumé au domicile',
+      zero: 'Aucun jour présumé au domicile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportPreviewNotRecordedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours marqués non enregistrés',
+      one: '1 jour marqué non enregistré',
+      zero: 'Aucun jour marqué non enregistré',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportPreviewLedgerLeavesOut =>
+      'Non inclus : séjours et visites planifiés, noms, notes et détails de passage';
 }

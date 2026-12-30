@@ -1445,7 +1445,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Días supuestos en casa: incluidos, se muestran aparte';
 
   @override
-  String get exportFormatsHeading => 'Compartir o imprimir';
+  String get exportFormatsHeading => 'Formato';
 
   @override
   String get exportAsLedger => 'Registro día por día (CSV)';
@@ -1611,4 +1611,65 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get alertDeliveryPassed =>
       'La hora que eligió para este recordatorio ya pasó.';
+
+  @override
+  String get exportShare => 'Compartir';
+
+  @override
+  String get exportPreviewTotals =>
+      'Totales de días: este año calendario, los últimos 365 días y el año calendario anterior';
+
+  @override
+  String exportPreviewWorkDetails(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'El motivo, el trabajo o el contrato de $count estancias',
+      one: 'El motivo, el trabajo o el contrato de 1 estancia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportPreviewEveryDate(String from, String to) {
+    return 'Cada fecha del $from al $to';
+  }
+
+  @override
+  String exportPreviewRecordedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días con un lugar registrado',
+      one: '1 día con un lugar registrado',
+      zero: 'Ningún día con un lugar registrado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportPreviewAssumedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días supuestos en casa',
+      one: '1 día supuesto en casa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportPreviewNotRecordedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días marcados como no registrados',
+      one: '1 día marcado como no registrado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportPreviewLedgerLeavesOut =>
+      'No se incluyen: estancias y visitas planeadas, nombres, notas ni detalles de cruce';
 }

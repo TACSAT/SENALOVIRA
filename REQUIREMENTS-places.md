@@ -268,6 +268,9 @@ Sketch:
 - **EXP-5 (Must)** Day-by-day ledger (date, places, convention, worked if chosen) as CSV, so
   anyone can check the counts. Days an employer or adviser asks about are usually asked by date.
 - **EXP-6 (Must)** Before sharing, show what the export contains: places, dates, notes, work.
+  The format is chosen first, and the preview describes that file: the day-by-day ledger covers
+  every date from January 1 two years back, and holds no planned stay, name, note or crossing
+  detail. _(Format-specific since 2026-12-30.)_
 
 ## 12. Existing data
 

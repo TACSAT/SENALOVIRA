@@ -1,4 +1,4 @@
-// EN: Export the Presence Record (section 11). Three decisions come before any
+// EN: Export the Presence Record (section 11). Four steps come before any
 //     file leaves the phone:
 //     - what the record covers (EXP-1): all places, or one country. "United
 //       States only" is the original US Presence Record, the one handed to a
@@ -6,11 +6,13 @@
 //     - whether to add days worked (WRK-8): off every time this screen opens,
 //       never remembered, because what someone does in a country can affect
 //       their right to be there;
-//     - a plain preview of what the file will contain (EXP-6): places, dates,
-//       how many stays and visits, and which personal details (names, notes,
-//       crossing details, work, home base) go with it.
-//     Only then the formats: PDF, text, image, CSV, day-by-day ledger, print.
-// FR: Exporter la fiche de présence (section 11). Trois décisions viennent avant
+//     - the format: PDF, text, image, CSV, day-by-day ledger, or print;
+//     - a plain preview of what THAT file will contain (EXP-6, issue #43): places,
+//       dates, how many stays and visits, and which personal details go with it.
+//       It comes after the format because the day-by-day ledger covers other dates
+//       and holds other details than the rest.
+//     Only then the button that shares or prints.
+// FR: Exporter la fiche de présence (section 11). Quatre étapes viennent avant
 //     qu'un fichier ne quitte le téléphone :
 //     - ce que couvre la fiche (EXP-1) : tous les lieux, ou un pays. « États-Unis
 //       seulement » est la fiche de présence d'origine, celle remise à un agent
@@ -18,17 +20,19 @@
 //     - ajouter ou non les jours travaillés (WRK-8) : désactivé à chaque
 //       ouverture de cet écran, jamais mémorisé, car ce que l'on fait dans un pays
 //       peut compter pour le droit d'y être ;
-//     - un aperçu simple de ce que contiendra le fichier (EXP-6) : lieux, dates,
-//       nombre de séjours et de visites, et quels détails personnels (noms,
-//       notes, détails de passage, travail, domicile) l'accompagnent.
-//     Ensuite seulement les formats : PDF, texte, image, CSV, registre jour par
-//     jour, impression.
+//     - le format : PDF, texte, image, CSV, registre jour par jour, ou impression ;
+//     - un aperçu simple de ce que contiendra CE fichier (EXP-6, issue n° 43) :
+//       lieux, dates, nombre de séjours et de visites, et quels détails personnels
+//       l'accompagnent. Il vient après le format car le registre jour par jour couvre
+//       d'autres dates et contient d'autres détails que le reste.
+//     Ensuite seulement le bouton qui partage ou imprime.
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import 'package:snowbird_in_usa_tracker/l10n/app_localizations.dart';
+import 'package:snowbird_in_usa_tracker/logic/export_contents.dart';
 import 'package:snowbird_in_usa_tracker/logic/presence_record.dart';
 import 'package:snowbird_in_usa_tracker/models/place.dart';
 import 'package:snowbird_in_usa_tracker/screens/missing_records_notice.dart';
@@ -38,8 +42,6 @@ import 'package:snowbird_in_usa_tracker/services/record_exporter.dart';
 import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/presence_settings.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
-
-enum ExportFormat { pdf, text, image, csv, ledger, print }
 
 class ExportScreen extends StatefulWidget {
   const ExportScreen({super.key});
@@ -59,6 +61,10 @@ class _ExportScreenState extends State<ExportScreen> {
   Place? _scope;
   bool _scopeSet = false;
   bool _includeWork = false;
+
+  // EN: The PDF first: it is the record people hand over.
+  // FR: Le PDF d'abord : c'est la fiche que l'on remet.
+  ExportFormat _format = ExportFormat.pdf;
   bool _busy = false;
 
   @override
@@ -139,53 +145,91 @@ class _ExportScreenState extends State<ExportScreen> {
               onChanged: (v) => setState(() => _includeWork = v),
             ),
           const SizedBox(height: 8),
-          _Preview(record: record, workEnabled: settings.workEnabled),
-          const SizedBox(height: 16),
           SectionHeading(
             strings.exportFormatsHeading,
             style: theme.textTheme.titleSmall,
           ),
-          for (final (format, icon, label) in [
-            (
-              ExportFormat.pdf,
-              Icons.picture_as_pdf_outlined,
-              strings.exportAsPdf
+          RadioGroup<ExportFormat>(
+            groupValue: _format,
+            onChanged: (f) => setState(() => _format = f ?? _format),
+            child: Column(
+              children: [
+                for (final (format, icon, label) in [
+                  (
+                    ExportFormat.pdf,
+                    Icons.picture_as_pdf_outlined,
+                    strings.exportAsPdf
+                  ),
+                  (ExportFormat.text, Icons.notes, strings.exportAsText),
+                  (
+                    ExportFormat.image,
+                    Icons.image_outlined,
+                    strings.exportAsImage
+                  ),
+                  (
+                    ExportFormat.csv,
+                    Icons.table_chart_outlined,
+                    strings.exportAsCsv
+                  ),
+                  (
+                    ExportFormat.ledger,
+                    Icons.calendar_view_day,
+                    strings.exportAsLedger
+                  ),
+                  (
+                    ExportFormat.print,
+                    Icons.print_outlined,
+                    strings.exportPrint
+                  ),
+                ])
+                  RadioListTile<ExportFormat>(
+                    contentPadding: EdgeInsets.zero,
+                    value: format,
+                    title: Text(label),
+                    secondary: Icon(icon),
+                  ),
+              ],
             ),
-            (ExportFormat.text, Icons.notes, strings.exportAsText),
-            (ExportFormat.image, Icons.image_outlined, strings.exportAsImage),
-            (ExportFormat.csv, Icons.table_chart_outlined, strings.exportAsCsv),
-            (
-              ExportFormat.ledger,
-              Icons.calendar_view_day,
-              strings.exportAsLedger
-            ),
-            (ExportFormat.print, Icons.print_outlined, strings.exportPrint),
-          ])
-            Builder(
-              builder: (tile) => ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(icon),
-                title: Text(label),
-                enabled: !_busy && record.entries.isNotEmpty,
-                onTap: () => _export(tile, record, format),
+          ),
+          const SizedBox(height: 8),
+          _Preview(
+            contents: ExportContents.of(record, _format),
+            workEnabled: settings.workEnabled,
+          ),
+          const SizedBox(height: 16),
+          Builder(
+            builder: (button) => FilledButton.icon(
+              icon: Icon(
+                _format == ExportFormat.print
+                    ? Icons.print_outlined
+                    : Icons.ios_share,
               ),
+              label: Text(
+                _format == ExportFormat.print
+                    ? strings.exportPrint
+                    : strings.exportShare,
+              ),
+              onPressed: _busy || record.entries.isEmpty
+                  ? null
+                  : () => _export(button, record, _format),
             ),
+          ),
         ],
       ),
     );
   }
 
   Future<void> _export(
-    BuildContext tile,
+    BuildContext button,
     PresenceRecord record,
     ExportFormat format,
   ) async {
     final strings = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final localeName = strings.localeName;
-    // EN: The share sheet points at the tapped row on tablets.
-    // FR: La feuille de partage pointe vers la ligne touchée sur tablette.
-    final box = tile.findRenderObject();
+    // EN: The share sheet points at the button on tablets.
+    // FR: La feuille de partage pointe vers le bouton sur tablette.
+    final box = button.findRenderObject();
     final origin = box is RenderBox && box.hasSize
         ? box.localToGlobal(Offset.zero) & box.size
         : const Rect.fromLTWH(0, 0, 1, 1);
@@ -234,69 +278,70 @@ class _ExportScreenState extends State<ExportScreen> {
   }
 }
 
-// EN: What the file will contain, in plain words (EXP-6). Counts come from the
-//     very record object that will be exported, so the preview cannot differ
-//     from the file.
-// FR: Ce que contiendra le fichier, en mots simples (EXP-6). Les comptes
-//     viennent de l'objet fiche même qui sera exporté ; l'aperçu ne peut donc
-//     pas différer du fichier.
+// EN: What the file will contain, in plain words (EXP-6). [ExportContents] reads it from
+//     what the file is written from; this only chooses the words.
+// FR: Ce que contiendra le fichier, en mots simples (EXP-6). [ExportContents] le lit dans
+//     ce dont le fichier est tiré ; ceci ne fait que choisir les mots.
 class _Preview extends StatelessWidget {
-  final PresenceRecord record;
+  final ExportContents contents;
   final bool workEnabled;
 
-  const _Preview({required this.record, required this.workEnabled});
+  const _Preview({required this.contents, required this.workEnabled});
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final dates = DateFormat.yMMMMd(strings.localeName);
-    final entries = record.entries;
-    final stays = record.trips;
-    // EN: Countries in catalogue order, the same order as everywhere else.
-    // FR: Les pays dans l'ordre du catalogue, le même ordre que partout.
-    final found = <Place>{for (final e in entries) e.place.country};
-    final places = [
-      for (final c in PlaceCatalog.countries)
-        if (found.contains(c)) c,
-      for (final c in found)
-        if (!PlaceCatalog.countries.contains(c)) c,
-    ];
-    DateTime? last;
-    for (final e in entries) {
-      final end =
-          e.stay?.departureDate ?? (e.stay == null ? e.date : record.asOf);
-      if (last == null || end.isAfter(last)) last = end;
-    }
-    final lines = <String>[
-      if (places.isNotEmpty)
-        strings.exportPreviewPlaces(
-          [for (final p in places) placeShortName(strings, p)].join(', '),
-        ),
-      if (entries.isNotEmpty && last != null)
-        strings.exportPreviewDates(
-          dates.format(entries.first.date),
-          dates.format(last),
-        ),
-      strings.exportPreviewStays(stays.length),
-      strings.exportPreviewVisits(record.visits.length),
-      strings.exportPreviewNames(stays.where((t) => t.name != null).length),
-      strings.exportPreviewNotes(stays.where((t) => t.notes != null).length),
-      strings.exportPreviewCrossings(
-        stays
-            .where((t) => t.arrivalInfo != null || t.departureInfo != null)
-            .length,
-      ),
-      if (record.places
-          .any((p) => p.assumedLast365 > 0 || p.assumedThisYear > 0))
-        strings.exportPreviewHome,
+    final contents = this.contents;
+    final from = contents.from;
+    final to = contents.to;
+    final work = [
       if (workEnabled)
-        record.includeWork
+        contents.includesWork
             ? strings.exportPreviewWorkYes
             : strings.exportPreviewWorkNo,
+    ];
+    final lines = <String>[
+      if (contents.countries.isNotEmpty)
+        strings.exportPreviewPlaces(
+          [for (final p in contents.countries) placeShortName(strings, p)]
+              .join(', '),
+        ),
+      ...switch (contents) {
+        RecordContents() => [
+            if (from != null && to != null)
+              strings.exportPreviewDates(dates.format(from), dates.format(to)),
+            strings.exportPreviewStays(contents.stays),
+            strings.exportPreviewVisits(contents.visits),
+            strings.exportPreviewTotals,
+            if (contents.showsSpt) strings.recordSptLabel,
+            strings.exportPreviewNames(contents.names),
+            strings.exportPreviewNotes(contents.notes),
+            strings.exportPreviewCrossings(contents.crossings),
+            if (contents.assumedHome) strings.exportPreviewHome,
+            ...work,
+            if (contents.workDetails > 0)
+              strings.exportPreviewWorkDetails(contents.workDetails),
+          ],
+        LedgerContents() => [
+            if (from != null && to != null)
+              strings.exportPreviewEveryDate(
+                dates.format(from),
+                dates.format(to),
+              ),
+            strings.exportPreviewRecordedDays(contents.recordedDays),
+            if (contents.assumedDays > 0)
+              strings.exportPreviewAssumedDays(contents.assumedDays),
+            if (contents.notRecordedDays > 0)
+              strings.exportPreviewNotRecordedDays(contents.notRecordedDays),
+            ...work,
+            strings.exportPreviewLedgerLeavesOut,
+          ],
+      },
       // EN: The very line the file will carry.
       // FR: La ligne même que portera le fichier.
-      if (record.incomplete) strings.recordIncomplete,
+      if (contents.incomplete) strings.recordIncomplete,
     ];
     return Card(
       child: Padding(

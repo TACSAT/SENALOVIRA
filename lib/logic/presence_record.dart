@@ -116,6 +116,32 @@ class RecordEntry {
   TripStatus get status => stay?.status ?? visit!.status;
 }
 
+// EN: One date of the day-by-day ledger, already limited to the record's scope: exactly
+//     what its row of the file says. Shared by the file and its preview.
+// FR: Une date du registre jour par jour, déjà limitée à la portée de la fiche : très
+//     exactement ce que dit sa ligne du fichier. Partagée par le fichier et son aperçu.
+class LedgerRow {
+  final DateTime date;
+  final List<Place> anyPart;
+  final List<Place> endOfDay;
+  final Place? assumed;
+  final bool notRecorded;
+
+  // EN: Always empty unless the user added days worked to this export (WRK-8).
+  // FR: Toujours vide sauf si l'utilisateur a ajouté les jours travaillés à cet export
+  //     (WRK-8).
+  final List<Place> worked;
+
+  const LedgerRow({
+    required this.date,
+    required this.anyPart,
+    required this.endOfDay,
+    required this.assumed,
+    required this.notRecorded,
+    required this.worked,
+  });
+}
+
 class PresenceRecord {
   // EN: The date the record is computed "as of" — current-year and rolling counts
   //     are measured up to and including this day.
@@ -596,7 +622,7 @@ class PresenceRecord {
   //     lieux hors de la portée de la fiche ne sont jamais nommés : un registre
   //     des États-Unis seuls ne montre que des lieux américains, et une date
   //     passée ailleurs est simplement vide.
-  String toLedgerCsv() {
+  List<LedgerRow> ledgerRows() {
     final from = DateTime(asOf.year - 2);
     PresenceLedger build(CountingConvention c) => PresenceLedger.build(
           stays: trips,
@@ -610,14 +636,32 @@ class PresenceRecord {
     final any = build(CountingConvention.anyPart);
     final end = build(CountingConvention.endOfDay);
     bool inScope(Place p) => scope == null || scope!.contains(p);
-    String codes(List<Place> ps) => [
+    List<Place> shown(List<Place> ps) => [
           for (final p in ps)
-            if (inScope(p)) p.code,
-        ].join('; ');
-    String names(List<Place> ps) => [
-          for (final p in ps)
-            if (inScope(p)) _english(p),
-        ].join('; ');
+            if (inScope(p)) p,
+        ];
+    return [
+      for (var i = 0; i < any.days.length; i++)
+        () {
+          final a = any.days[i];
+          final assumed = a.assumed;
+          return LedgerRow(
+            date: a.date,
+            anyPart: shown(a.places),
+            endOfDay: shown(end.days[i].places),
+            assumed: assumed != null && inScope(assumed) ? assumed : null,
+            notRecorded: a.notRecorded && scope == null,
+            worked: includeWork ? shown(a.worked) : const [],
+          );
+        }(),
+    ];
+  }
+
+  // EN: Those rows as a file, in fixed English like the other CSV.
+  // FR: Ces lignes en fichier, en anglais fixe comme l'autre CSV.
+  String toLedgerCsv() {
+    String codes(List<Place> ps) => [for (final p in ps) p.code].join('; ');
+    String names(List<Place> ps) => ps.map(_english).join('; ');
 
     final rows = <List<String>>[
       [
@@ -638,19 +682,17 @@ class PresenceRecord {
         if (includeWork) 'Worked in',
       ],
     ];
-    for (var i = 0; i < any.days.length; i++) {
-      final a = any.days[i];
-      final e = end.days[i];
-      final assumed = a.assumed;
+    for (final row in ledgerRows()) {
+      final assumed = row.assumed;
       rows.add([
-        _iso(a.date),
-        codes(a.places),
-        names(a.places),
-        codes(e.places),
-        names(e.places),
-        assumed != null && inScope(assumed) ? _english(assumed) : '',
-        a.notRecorded && scope == null ? 'yes' : '',
-        if (includeWork) names(a.worked),
+        _iso(row.date),
+        codes(row.anyPart),
+        names(row.anyPart),
+        codes(row.endOfDay),
+        names(row.endOfDay),
+        assumed == null ? '' : _english(assumed),
+        row.notRecorded ? 'yes' : '',
+        if (includeWork) names(row.worked),
       ]);
     }
     return rows.map((r) => r.map(_escapeCsv).join(',')).join('\r\n');

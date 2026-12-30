@@ -1436,7 +1436,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportPreviewHome => 'Days assumed at home: included, shown apart';
 
   @override
-  String get exportFormatsHeading => 'Share or print';
+  String get exportFormatsHeading => 'Format';
 
   @override
   String get exportAsLedger => 'Day-by-day ledger (CSV)';
@@ -1601,4 +1601,65 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get alertDeliveryPassed =>
       'The time you chose for this reminder has passed.';
+
+  @override
+  String get exportShare => 'Share';
+
+  @override
+  String get exportPreviewTotals =>
+      'Day totals: this calendar year, the last 365 days and last calendar year';
+
+  @override
+  String exportPreviewWorkDetails(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The purpose, job or contract of $count stays',
+      one: 'The purpose, job or contract of 1 stay',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportPreviewEveryDate(String from, String to) {
+    return 'Every date from $from to $to';
+  }
+
+  @override
+  String exportPreviewRecordedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days with a recorded place',
+      one: '1 day with a recorded place',
+      zero: 'No day with a recorded place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportPreviewAssumedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days assumed at home',
+      one: '1 day assumed at home',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportPreviewNotRecordedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days marked as not recorded',
+      one: '1 day marked as not recorded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportPreviewLedgerLeavesOut =>
+      'Not included: planned stays and visits, names, notes and crossing details';
 }
