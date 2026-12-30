@@ -516,7 +516,7 @@ Where this differs from a tick above, this section governs.
   at `teagarden.net/apps/days/roadmap` shows the same.
 - **Built since (2026-12-29):** journeys, other windows per place, the Spanish draft, the icon,
   the public privacy page, the licences page and the age signal on iOS and Android.
-- **Added to the first release (2026-12-29):** R1 to R10, the move to a database (D1) and hidden
+- **Added to the first release (2026-12-29):** R1 to R11, the move to a database (D1) and hidden
   reminder details (D2); see "Recommendations from issues" below.
 - **Open:** the fluent reviews of the French and the Spanish draft, testing on real phones, the
   trial by travellers, the Android signing key, and the remaining
@@ -524,7 +524,7 @@ Where this differs from a tick above, this section governs.
 
 ## Recommendations from issues #39, #40 and #42 to #44 (2026-12-29)
 
-**Status: R1 to R10, D1 and D2 approved by the owner on 2026-12-29** for the first public
+**Status: R1 to R11, D1 and D2 approved by the owner on 2026-12-29** for the first public
 release. The later work and the AI study are still proposals. The issues were
 checked against the code and the requirements above. Sizes: S (small), M (medium), L (large).
 
@@ -542,11 +542,12 @@ checked against the code and the requirements above. Sizes: S (small), M (medium
 | R8 | The export preview matches the chosen format, above all the day-by-day file, which covers fixed dates and leaves out notes and crossing details (#43) | EXP-6. The preview describes the saved stays whatever the format | S to M |
 | R9 | Export errors in plain words, with a retry or the plain-text file, never the raw error text (#43) | NFR-5 | S |
 | R10 | A new actual stay or visit starts on the last recorded place, never on a planned one (#44) | NFR-4. A future plan can fill in the wrong place today | S |
+| R11 | Edit a day visit in place: its date, place and worked mark, or confirm a planned one, keeping the original if the save fails (#42) | The alert list asks people to mark past plans as actual, and a visit can only be deleted and entered again today | M |
 | ✅ | Screen readers can open regions and mark work days | FR-21. Merged 2026-12-29 (PR #41) | S |
 
-Order: what can make a figure wrong or misleading first (R10, R7, R1), then the database (D1), so
-that private testing covers it, then R2, R8 and R9, then the small ones (R4, R5, R6), then R3 with
-D2.
+Order: what can make a figure wrong or misleading first (R10, R7, R1), then R11 with R4 (the
+same screen), then the database (D1), so that private testing covers it, then R2, R8 and R9, then
+the small ones (R5, R6), then R3 with D2.
 
 ### Owner decisions (approved 2026-12-29)
 
@@ -562,8 +563,6 @@ D2.
 
 ### After the first release
 
-- **Edit a day visit in place (#42),** including confirming a planned one, instead of deleting it and
-  entering it again (M).
 - **Erase everything:** one confirmed action that also removes recovery copies and pending
   reminders (M).
 - **Large text:** follow Android's uneven scaling exactly, and a list instead of the calendar where

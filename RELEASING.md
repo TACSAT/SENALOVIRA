@@ -34,7 +34,7 @@ Created and maintained by teagarden.net
       internal test (device checklist, 10). Read its terms and the User Data policy again before release.
 - [ ] The teagarden.net privacy page has the age-range paragraph of `PRIVACY.md`, and the same
       start: the first tester release (it still says the first public release).
-- [ ] The approved changes in `PLAN.md`, "Recommendations from issues" (R1 to R10, D1, D2), are done.
+- [ ] The approved changes in `PLAN.md`, "Recommendations from issues" (R1 to R11, D1, D2), are done.
 - [ ] Check and submit the store forms: draft answers in `store/privacy-forms.md`.
       Compare them with the privacy report of the iOS archive (Xcode, Organizer).
 - [ ] Store pictures: `store/screenshots/` (not in git; `tools/store_shots.py` makes them again).
