@@ -41,6 +41,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:snowbird_in_usa_tracker/services/alert_scheduler.dart';
 import 'package:snowbird_in_usa_tracker/services/notification_service.dart';
+import 'package:snowbird_in_usa_tracker/services/record_exporter.dart';
 import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/alert_repository.dart';
 import 'package:snowbird_in_usa_tracker/state/presence_settings.dart';
@@ -64,6 +65,14 @@ void main() async {
   LicenseRegistry.addLicense(fontLicences);
   LicenseRegistry.addLicense(androidLicences);
   LicenseRegistry.addLicense(fmdbLicence);
+
+  // EN: A copy of the record left by an interrupted export must not stay on the phone
+  //     (PRIVACY.md). Waited for, so it cannot delete an export being made; it takes one
+  //     look at a folder, and never throws.
+  // FR: Une copie de la fiche laissée par un export interrompu ne doit pas rester sur le
+  //     téléphone (PRIVACY.md). On l'attend, pour qu'il ne supprime pas un export en
+  //     cours ; il ne fait que regarder un dossier, et ne lève jamais d'exception.
+  await RecordExporter.clearLeftovers();
 
   final prefs = await SharedPreferences.getInstance();
   final storage = await StorageService.open(prefs);

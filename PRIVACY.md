@@ -27,8 +27,8 @@ backed up, exported or shared.**
   and what it covers: all places or one country. Before anything is shared, the app shows
   what the file will contain. Days worked are left out unless you add them for that export.
   The app deletes its temporary copy of the file as soon as sharing is finished or
-  cancelled. On Android, the system's share step may keep its own copy until the next time
-  you share.
+  cancelled, or the next time it opens if it was interrupted. On Android, the system's share
+  step may keep its own copy until the next time you share.
 - **Notifications:** created on the device, only for alerts you set up. An alert's name and
   the place it watches can appear on your lock screen.
 - **Permissions:** notifications, if you create an alert. On Android, also restoring alerts
@@ -90,8 +90,9 @@ décidez s'ils sont sauvegardés, exportés ou partagés.**
   choisissez qui la reçoit et ce qu'elle couvre : tous les lieux ou un seul pays. Avant tout
   partage, l'appli montre ce que contiendra le fichier. Les jours travaillés en sont exclus,
   sauf si vous les ajoutez pour cet export. L'appli supprime sa copie temporaire du fichier
-  dès que le partage est terminé ou annulé. Sur Android, l'étape de partage du système peut
-  garder sa propre copie jusqu'au prochain partage.
+  dès que le partage est terminé ou annulé, ou à sa prochaine ouverture si elle a été
+  interrompue. Sur Android, l'étape de partage du système peut garder sa propre copie
+  jusqu'au prochain partage.
 - **Notifications :** créées sur l'appareil, seulement pour les alertes que vous définissez.
   Le nom d'une alerte et le lieu qu'elle surveille peuvent apparaître sur l'écran
   verrouillé.
@@ -158,8 +159,9 @@ registros se incluyen en una copia de seguridad, se exportan o se comparten.**
   quién lo recibe y qué abarca: todos los lugares o un solo país. Antes de compartir, la app
   muestra lo que contendrá el archivo. Los días trabajados no se incluyen, a menos que usted
   los agregue a esa exportación. La app borra su copia temporal del archivo en cuanto se
-  termina o se cancela el envío. En Android, el paso de compartir del sistema puede
-  conservar su propia copia hasta la próxima vez que comparta.
+  termina o se cancela el envío, o la próxima vez que se abre si se interrumpió. En Android,
+  el paso de compartir del sistema puede conservar su propia copia hasta la próxima vez que
+  comparta.
 - **Notificaciones:** se crean en el dispositivo, solo para las alertas que usted configura.
   El nombre de una alerta y el lugar que vigila pueden aparecer en su pantalla de bloqueo.
 - **Permisos:** notificaciones, si crea una alerta. En Android, también restablecer las
