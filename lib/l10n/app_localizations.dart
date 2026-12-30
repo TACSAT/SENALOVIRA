@@ -2391,6 +2391,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Worked there'**
   String get recordVisitWorked;
+
+  /// Under an alert: the phone holds the reminder. Date and time are already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder scheduled for {date}, {time}.'**
+  String alertDeliveryScheduled(String date, String time);
+
+  /// Under an alert: notifications are off for the app. Turning the alert on asks for permission when the phone still permits asking.
+  ///
+  /// In en, this message translates to:
+  /// **'This reminder cannot arrive: your phone does not allow notifications from {appName}. Allow them in the phone\'s settings, or turn this alert off and on again.'**
+  String alertDeliveryBlocked(String appName);
+
+  /// Under an alert: scheduling failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder not scheduled: the phone did not accept it. The app tries again each time you open it.'**
+  String get alertDeliveryFailed;
+
+  /// Under an alert: beyond the scheduling limit; count is always 60.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder waiting: only the next {count} can be scheduled at once. Open the app after an earlier one arrives to schedule more.'**
+  String alertDeliveryWaiting(int count);
+
+  /// Under an alert: the target date is today or later, but the delivery time is behind us (already delivered, or the alert was created too late).
+  ///
+  /// In en, this message translates to:
+  /// **'The time you chose for this reminder has passed.'**
+  String get alertDeliveryPassed;
 }
 
 class _AppLocalizationsDelegate

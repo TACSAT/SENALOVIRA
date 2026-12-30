@@ -101,7 +101,10 @@ the app never judges, but it computes any published formula the user could do by
 - `lib/state/trip_repository.dart` — ChangeNotifier state layer (via `provider`);
   refuses overlapping or future actual trips; saves before changing memory.
 - `lib/state/alert_repository.dart` + `lib/services/notification_service.dart` — alerts,
-  fired on the crossing day only.
+  fired on the crossing day only. `reschedule` returns a `ScheduleReport`; `deliveryOf(alert)` is
+  the line under each alert. **On iPhone the plugin ignores iOS's refusals, so a call without an
+  error proves nothing**: the service reads the pending list back. Never use `cancel(id)` for an
+  update: it also removes a delivered notification from the screen.
 - `lib/services/storage_service.dart` — the only gateway to storage. Stays, visits, alerts,
   home periods and tracked places are in SQLite (`DATABASE-DESIGN.md`); small preferences stay in
   `shared_preferences`. Records are the models' JSON, read into memory at launch

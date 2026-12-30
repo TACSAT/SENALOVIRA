@@ -9,6 +9,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -52,6 +53,7 @@ import '../support/test_storage.dart';
 class _Scheduler implements AlertScheduler {
   _Scheduler({this.granted = true});
   final bool granted;
+  ReminderDelivery delivery = ReminderDelivery.scheduled;
   final log = <String>[];
   @override
   Future<bool> ensurePermissions() async {
@@ -60,8 +62,10 @@ class _Scheduler implements AlertScheduler {
   }
 
   @override
-  Future<void> reschedule(List<ScheduledAlert> schedule) async =>
-      log.add('schedule');
+  Future<ScheduleReport> reschedule(List<ScheduledAlert> schedule) async {
+    log.add('schedule');
+    return ScheduleReport.all(schedule, delivery, blocked: !granted);
+  }
 }
 
 // EN: A phone check that always refuses, so the lock screen stays up with its
@@ -750,7 +754,83 @@ void main() {
     await tester.pumpAndSettle();
     expect(a.alerts.alertCount, 1);
     expect(find.textContaining('Notifications are turned off'), findsOneWidget);
+    // EN: The message goes away; the line under the alert stays.
+    // FR: Le message disparaît ; la ligne sous l'alerte reste.
+    await _open(tester, const AlertsScreen());
+    expect(
+      find.textContaining('This reminder cannot arrive'),
+      findsOneWidget,
+    );
   });
+
+  // EN: R2, issue #40. Each status is a sentence, some of them long, so each is read in
+  //     full at the largest text on the smallest phone, in every language.
+  // FR: R2, issue n° 40. Chaque état est une phrase, parfois longue ; chacune se lit donc
+  //     en entier au plus grand texte sur le plus petit téléphone, dans chaque langue.
+  for (final locale in ['en', 'fr', 'es']) {
+    testWidgets('$locale: every reminder status is shown in full',
+        (tester) async {
+      final s = lookupAppLocalizations(Locale(locale));
+      final a = await _start(tester, os: 3.1, locale: locale);
+      final now = DateTime.now();
+      await a.trips.addTrip(
+        Trip.create(
+          arrivalDate: DateTime(now.year, now.month, now.day + 20),
+          departureDate: DateTime(now.year, now.month, now.day + 60),
+          status: TripStatus.planned,
+        ),
+      );
+      DayAlert alert({int leadDays = 0}) => DayAlert.create(
+            thresholdDays: 10,
+            windowDays: 365,
+            hour: 9,
+            minute: 0,
+            leadDays: leadDays,
+          );
+      final one = alert();
+      await a.alerts.addAlert(one);
+      await _open(tester, const AlertsScreen());
+
+      final reach = a.alerts.projectedReachDate(one)!;
+      final date = DateFormat.yMMMMd(locale).format(reach);
+      final time = const TimeOfDay(hour: 9, minute: 0)
+          .format(tester.element(find.byType(AlertsScreen)));
+      Future<void> shows(ReminderDelivery delivery, String text) async {
+        a.scheduler.delivery = delivery;
+        await a.alerts.refresh();
+        await tester.pumpAndSettle();
+        expect(find.textContaining(text), findsOneWidget, reason: '$delivery');
+        expect(_truncated(tester), isEmpty, reason: '$delivery');
+        expect(tester.takeException(), isNull, reason: '$delivery');
+      }
+
+      await shows(
+        ReminderDelivery.scheduled,
+        s.alertDeliveryScheduled(date, time),
+      );
+      await shows(ReminderDelivery.failed, s.alertDeliveryFailed);
+      await shows(ReminderDelivery.waiting, s.alertDeliveryWaiting(60));
+
+      await a.alerts.deleteAlert(one.id);
+      await a.alerts.addAlert(alert(leadDays: 60));
+      await shows(ReminderDelivery.scheduled, s.alertDeliveryPassed);
+    });
+
+    testWidgets('$locale: a blocked phone is shown in full', (tester) async {
+      final s = lookupAppLocalizations(Locale(locale));
+      final a = await _start(tester, os: 3.1, locale: locale, granted: false);
+      await a.alerts.addAlert(
+        DayAlert.create(thresholdDays: 10, windowDays: 365, hour: 9, minute: 0),
+      );
+      await _open(tester, const AlertsScreen());
+      expect(
+        find.textContaining(s.alertDeliveryBlocked(AppIdentity.name)),
+        findsOneWidget,
+      );
+      expect(_truncated(tester), isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('an inactive alert asks for nothing until it is switched on',
       (tester) async {

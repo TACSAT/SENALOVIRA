@@ -1578,4 +1578,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recordVisitWorked => 'Worked there';
+
+  @override
+  String alertDeliveryScheduled(String date, String time) {
+    return 'Reminder scheduled for $date, $time.';
+  }
+
+  @override
+  String alertDeliveryBlocked(String appName) {
+    return 'This reminder cannot arrive: your phone does not allow notifications from $appName. Allow them in the phone\'s settings, or turn this alert off and on again.';
+  }
+
+  @override
+  String get alertDeliveryFailed =>
+      'Reminder not scheduled: the phone did not accept it. The app tries again each time you open it.';
+
+  @override
+  String alertDeliveryWaiting(int count) {
+    return 'Reminder waiting: only the next $count can be scheduled at once. Open the app after an earlier one arrives to schedule more.';
+  }
+
+  @override
+  String get alertDeliveryPassed =>
+      'The time you chose for this reminder has passed.';
 }

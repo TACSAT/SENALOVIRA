@@ -257,6 +257,29 @@ class AlertRepository extends ChangeNotifier {
     );
   }
 
+  // EN: What is known about an alert's reminder, or null when there is nothing to say:
+  //     the alert is off, has no date to remind of, or the phone has not answered yet.
+  //     A blocked phone is reported even without a date, so the user can put it right
+  //     before a trip gives the alert one.
+  // FR: Ce que l'on sait du rappel d'une alerte, ou null s'il n'y a rien à dire :
+  //     l'alerte est inactive, n'a aucune date à rappeler, ou le téléphone n'a pas encore
+  //     répondu. Un téléphone qui bloque est signalé même sans date, pour que
+  //     l'utilisateur puisse y remédier avant qu'un séjour n'en donne une.
+  ReminderDelivery? deliveryOf(DayAlert alert) {
+    final report = _report;
+    if (!alert.enabled || report == null) return null;
+    final reachDate = projectedReachDate(alert);
+    if (reachDate != null) {
+      final now = _now();
+      if (!alert.fireMomentFor(reachDate).isAfter(now)) {
+        final today = DateTime(now.year, now.month, now.day);
+        return reachDate.isBefore(today) ? null : ReminderDelivery.passed;
+      }
+    }
+    if (report.blocked) return ReminderDelivery.blocked;
+    return reachDate == null ? null : report.byAlertId[alert.id];
+  }
+
   DateTime? projectedReachDate(DayAlert alert) => statusOf(alert).reachDate;
 
   bool isReached(DayAlert alert) => statusOf(alert).reached;
@@ -358,24 +381,42 @@ class AlertRepository extends ChangeNotifier {
     return _running ??= _drain();
   }
 
+  // EN: What the phone answered at the last pass; null before the first one. Never
+  //     stored: it describes this phone now, and every launch asks again.
+  // FR: Ce que le téléphone a répondu à la dernière passe ; null avant la première.
+  //     Jamais enregistré : cela décrit ce téléphone maintenant, et chaque lancement
+  //     redemande.
+  ScheduleReport? _report;
+
+  bool _disposed = false;
   bool _stale = false;
   Future<void>? _running;
 
   Future<void> _drain() async {
     while (_stale) {
       _stale = false;
+      var schedule = const <ScheduledAlert>[];
       try {
-        await _scheduler?.reschedule(computeSchedule());
+        schedule = computeSchedule();
+        _report = await _scheduler?.reschedule(schedule);
       } catch (e) {
+        _report = ScheduleReport.all(schedule, ReminderDelivery.failed);
         debugPrint('[AlertRepository] Scheduling failed: ${e.runtimeType}');
         await null;
       }
     }
     _running = null;
+    // EN: A pass started by a launch or a return to the app ends after the screen was
+    //     drawn; tell it. The guard covers a pass that outlives this object.
+    // FR: Une passe lancée au démarrage ou au retour dans l'appli se termine après le
+    //     dessin de l'écran ; le prévenir. La garde couvre une passe qui survit à cet
+    //     objet.
+    if (!_disposed) notifyListeners();
   }
 
   @override
   void dispose() {
+    _disposed = true;
     _tripRepository.removeListener(_onTripsChanged);
     super.dispose();
   }

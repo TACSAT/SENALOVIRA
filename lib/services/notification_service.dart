@@ -17,7 +17,8 @@
 //         not need second-level precision, and inexact mode avoids demanding
 //         the invasive SCHEDULE_EXACT_ALARM permission — fewer permissions is
 //         part of the product's trust story.
-//       • Strategy is cancel-all-then-reschedule (see AlertScheduler docs).
+//       • Reminders are replaced in place, then read back from the phone: only what
+//         it really holds is reported as scheduled (see reschedule).
 //
 // FR: AlertScheduler concret appuyé sur flutter_local_notifications. C'est le
 //     SEUL fichier qui parle au plugin de notifications.
@@ -39,7 +40,8 @@
 //         compte de jours n'exige pas une précision à la seconde, et le mode
 //         inexact évite la permission invasive SCHEDULE_EXACT_ALARM — moins de
 //         permissions fait partie de l'histoire de confiance du produit.
-//       • Stratégie annuler-tout-puis-replanifier (voir la doc AlertScheduler).
+//       • Les rappels sont remplacés sur place, puis relus du téléphone : seul ce
+//         qu'il détient vraiment est dit planifié (voir reschedule).
 
 import 'dart:ui' show Locale, PlatformDispatcher;
 
@@ -139,42 +141,176 @@ class NotificationService implements AlertScheduler {
     return false;
   }
 
+  // EN: Three steps: send, read back, report.
+  //
+  //     Send. A reminder with the same id replaces the old one, so nothing needs to be
+  //     erased first, and a refusal does not cost the user a reminder that was right.
+  //     Everything pending is erased only when some of it is no longer wanted. The
+  //     plugin's cancel(id) would do that one by one, but it also removes a delivered
+  //     notification from the screen, perhaps unread.
+  //
+  //     Read back. A call without an error proves nothing on iPhone: the plugin ignores
+  //     iOS's own refusals (error domain UNErrorDomain). Only the phone's pending list
+  //     tells whether a reminder is there, with today's text and moment.
+  //
+  //     Report. Permission is checked last: on Android the channel, which the user can
+  //     turn off by itself, exists only after a first reminder.
+  // FR: Trois étapes : envoyer, relire, rapporter.
+  //
+  //     Envoyer. Un rappel de même identifiant remplace l'ancien : rien à effacer avant,
+  //     et un refus ne coûte pas à l'utilisateur un rappel qui était juste. Tout ce qui
+  //     est en attente n'est effacé que si une partie n'est plus voulue. Le cancel(id)
+  //     du plugin le ferait un par un, mais il retire aussi de l'écran une notification
+  //     livrée, peut-être non lue.
+  //
+  //     Relire. Un appel sans erreur ne prouve rien sur iPhone : le plugin ignore les
+  //     refus d'iOS (domaine d'erreur UNErrorDomain). Seule la liste en attente du
+  //     téléphone dit si un rappel y est, avec le texte et l'instant du jour.
+  //
+  //     Rapporter. La permission est vérifiée en dernier : sur Android, le canal, que
+  //     l'utilisateur peut couper à part, n'existe qu'après un premier rappel.
   @override
-  Future<void> reschedule(List<ScheduledAlert> schedule) async {
+  Future<ScheduleReport> reschedule(List<ScheduledAlert> schedule) async {
     // EN: A failed start is retried here, so a passing fault at launch does not
     //     silence alerts until the app is restarted.
     // FR: Un démarrage échoué est retenté ici, pour qu'une panne passagère au
     //     lancement ne rende pas les alertes muettes jusqu'au redémarrage.
     if (!_initialized) await init();
-    if (!_initialized) return;
+    if (!_initialized) {
+      return ScheduleReport.all(schedule, ReminderDelivery.failed);
+    }
     await _useDeviceZone();
 
-    // EN: Wipe and rebuild the PENDING set — keeps OS state equal to user data.
-    //     Notifications already delivered stay on screen: opening the app must not
-    //     erase one the user has not read.
-    // FR: Effacer et reconstruire les notifications EN ATTENTE — garde l'état OS égal
-    //     aux données. Celles déjà livrées restent à l'écran : ouvrir l'appli ne doit
-    //     pas en effacer une non lue.
-    await _plugin.cancelAllPendingNotifications();
+    final chosen = withinPlatformLimit(schedule);
+    final wanted = {for (final entry in chosen) _idOf(entry)};
+    final before = await _pending();
+    if (before == null || before.keys.any((id) => !wanted.contains(id))) {
+      await _plugin.cancelAllPendingNotifications();
+    }
 
-    for (final entry in withinPlatformLimit(schedule)) {
+    final refused = <String>{};
+    for (final entry in chosen) {
       // EN: One refused notification must not prevent the others.
       // FR: Une notification refusée ne doit pas empêcher les autres.
       try {
         await _scheduleOne(entry);
-      } catch (_) {}
+      } catch (_) {
+        refused.add(entry.alert.id);
+      }
+    }
+
+    final after = await _pending();
+    final result = {
+      for (final entry in schedule) entry.alert.id: ReminderDelivery.waiting,
+    };
+    for (final entry in chosen) {
+      result[entry.alert.id] = await _outcome(
+        entry,
+        after,
+        refused: refused.contains(entry.alert.id),
+      );
+    }
+    return ScheduleReport(blocked: await _isBlocked(), byAlertId: result);
+  }
+
+  Future<ReminderDelivery> _outcome(
+    ScheduledAlert entry,
+    Map<int, PendingNotificationRequest>? pending, {
+    required bool refused,
+  }) async {
+    // EN: Without the list, the call's own result is all there is to go by. A reminder
+    //     due during this very pass has left the list because it was delivered.
+    // FR: Sans la liste, il ne reste que le résultat de l'appel. Un rappel échu pendant
+    //     cette passe a quitté la liste parce qu'il a été livré.
+    final due = !entry.fireMoment.isAfter(DateTime.now());
+    if (pending == null || due) {
+      return refused ? ReminderDelivery.failed : ReminderDelivery.scheduled;
+    }
+    final held = pending[_idOf(entry)];
+    if (held == null) return ReminderDelivery.failed;
+    final (title, body) = textFor(entry);
+    if (held.title == title &&
+        held.body == body &&
+        held.payload == _momentOf(entry)) {
+      return ReminderDelivery.scheduled;
+    }
+    // EN: The phone refused the new version and kept the old one, whose date or text is
+    //     now wrong: silence is better than a wrong reminder.
+    // FR: Le téléphone a refusé la nouvelle version et gardé l'ancienne, dont la date ou
+    //     le texte est désormais faux : le silence vaut mieux qu'un rappel faux.
+    try {
+      await _plugin.cancel(id: held.id);
+    } catch (_) {}
+    return ReminderDelivery.failed;
+  }
+
+  // EN: What the phone holds, by id; null when it cannot say.
+  // FR: Ce que détient le téléphone, par identifiant ; null s'il ne peut pas le dire.
+  Future<Map<int, PendingNotificationRequest>?> _pending() async {
+    try {
+      return {
+        for (final p in await _plugin.pendingNotificationRequests()) p.id: p,
+      };
+    } catch (_) {
+      return null;
     }
   }
 
-  // EN: iOS silently drops pending notifications beyond 64, in an order we do not
-  //     control. Keeping the soonest ourselves makes the choice deliberate; later
-  //     ones enter at a future refresh.
-  // FR: iOS abandonne en silence les notifications en attente au-delà de 64, dans un
-  //     ordre que nous ne maîtrisons pas. Garder les plus proches rend le choix
-  //     délibéré ; les suivantes entreront lors d'un prochain rafraîchissement.
+  // EN: Whether the phone's settings stop our notifications. Only reads: it never shows
+  //     a prompt, so it may run at launch. "Unknown" counts as allowed, so the user is
+  //     never sent to a setting that is already right.
+  // FR: Si les réglages du téléphone arrêtent nos notifications. Lecture seule : aucune
+  //     invite, donc permis au lancement. « Inconnu » compte comme permis, pour ne jamais
+  //     envoyer l'utilisateur vers un réglage déjà bon.
+  Future<bool> _isBlocked() async {
+    try {
+      final android = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      if (android != null) {
+        if (await android.areNotificationsEnabled() == false) return true;
+        final channels = await android.getNotificationChannels() ?? const [];
+        return channels.any(
+          (c) => c.id == _channelId && c.importance == Importance.none,
+        );
+      }
+      final allowed = await _plugin
+          .resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin>()
+          ?.checkPermissions();
+      // EN: Provisional means delivered quietly to the notification list: it arrives.
+      // FR: Provisoire signifie livré discrètement dans la liste : cela arrive.
+      return allowed != null &&
+          !allowed.isEnabled &&
+          !allowed.isProvisionalEnabled;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static const _channelId = 'snowbird_user_alerts';
+
+  // EN: Stable non-negative 32-bit id derived from the alert's UUID so the same alert
+  //     always maps to the same OS notification slot.
+  // FR: Identifiant 32 bits stable et non négatif dérivé de l'UUID de l'alerte pour que
+  //     la même alerte occupe toujours le même emplacement de notification OS.
+  static int _idOf(ScheduledAlert entry) =>
+      entry.alert.id.hashCode & 0x7fffffff;
+
+  // EN: The delivery instant, kept with the reminder because the phone's list does not
+  //     give it back. It holds nothing the reminder does not already say.
+  // FR: L'instant de livraison, gardé avec le rappel car la liste du téléphone ne le
+  //     redonne pas. Il ne dit rien de plus que le rappel lui-même.
+  static String _momentOf(ScheduledAlert entry) =>
+      entry.fireMoment.toUtc().toIso8601String();
+
+  // EN: Keeping the soonest ourselves makes the choice deliberate, where iOS drops the
+  //     excess in an order we do not control; later ones enter at a future refresh.
+  // FR: Garder les plus proches rend le choix délibéré, là où iOS abandonne l'excédent
+  //     dans un ordre que nous ne maîtrisons pas ; les suivantes entreront lors d'un
+  //     prochain rafraîchissement.
   static List<ScheduledAlert> withinPlatformLimit(List<ScheduledAlert> all) =>
       ([...all]..sort((a, b) => a.fireMoment.compareTo(b.fireMoment)))
-          .take(60)
+          .take(AlertScheduler.maxPending)
           .toList();
 
   // EN: Re-read the zone on every scheduling, as the user travels. An unknown zone
@@ -257,7 +393,7 @@ class NotificationService implements AlertScheduler {
     final strings = _localizations();
     final details = NotificationDetails(
       android: AndroidNotificationDetails(
-        'snowbird_user_alerts',
+        _channelId,
         strings.alertChannelName,
         channelDescription: strings.alertChannelDescription,
         importance: Importance.defaultImportance,
@@ -267,16 +403,12 @@ class NotificationService implements AlertScheduler {
     );
 
     await _plugin.zonedSchedule(
-      // EN: Stable non-negative 32-bit id derived from the alert's UUID so the
-      //     same alert always maps to the same OS notification slot.
-      // FR: Identifiant 32 bits stable et non négatif dérivé de l'UUID de
-      //     l'alerte pour que la même alerte occupe toujours le même
-      //     emplacement de notification OS.
-      id: entry.alert.id.hashCode & 0x7fffffff,
+      id: _idOf(entry),
       title: title,
       body: body,
       scheduledDate: tz.TZDateTime.from(entry.fireMoment, tz.local),
       notificationDetails: details,
+      payload: _momentOf(entry),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     );
   }

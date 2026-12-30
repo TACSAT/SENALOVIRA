@@ -23,7 +23,24 @@ void main() {
   var zone = 'America/Toronto';
   var refuseFirst = false;
 
+  // EN: A small stand-in for the phone: what it holds, what its settings allow, and the
+  //     two ways it refuses a reminder, with an error or, as iOS does through this
+  //     plugin, without a word.
+  // FR: Un petit substitut du téléphone : ce qu'il détient, ce que ses réglages
+  //     permettent, et ses deux façons de refuser un rappel, avec une erreur ou, comme
+  //     iOS à travers ce plugin, sans rien dire.
+  final held = <int, Map<Object?, Object?>>{};
+  var enabled = true;
+  var channelImportance = 3;
+  var refuseSilently = false;
+  var listUnavailable = false;
+
   setUp(() {
+    held.clear();
+    enabled = true;
+    channelImportance = 3;
+    refuseSilently = false;
+    listUnavailable = false;
     calls.clear();
     zone = 'America/Toronto';
     refuseFirst = false;
@@ -32,6 +49,46 @@ void main() {
       if (call.method == 'zonedSchedule' && refuseFirst) {
         refuseFirst = false;
         throw PlatformException(code: 'refused');
+      }
+      switch (call.method) {
+        case 'zonedSchedule':
+          final args = call.arguments as Map<Object?, Object?>;
+          if (!refuseSilently) held[args['id']! as int] = args;
+        case 'cancelAllPendingNotifications':
+          held.clear();
+        case 'cancel':
+          final args = call.arguments;
+          held.remove(args is Map ? args['id'] : args);
+        case 'pendingNotificationRequests':
+          if (listUnavailable) throw PlatformException(code: 'unavailable');
+          return [
+            for (final n in held.values)
+              {
+                'id': n['id'],
+                'title': n['title'],
+                'body': n['body'],
+                'payload': n['payload'],
+              },
+          ];
+        case 'areNotificationsEnabled':
+          return enabled;
+        case 'checkPermissions':
+          return {'isEnabled': enabled};
+        case 'getNotificationChannels':
+          return [
+            {
+              'id': 'snowbird_user_alerts',
+              'name': 'Targets',
+              'showBadge': true,
+              'importance': channelImportance,
+              'bypassDnd': false,
+              'playSound': true,
+              'enableLights': false,
+              'enableVibration': true,
+              'ledColor': 0,
+              'audioAttributesUsage': 5,
+            },
+          ];
       }
       return call.method == 'initialize' ||
               call.method == 'requestNotificationsPermission' ||
@@ -81,9 +138,13 @@ void main() {
     test('$platform: pending are replaced, delivered are left alone', () async {
       use(platform);
       final service = NotificationService();
+      await service.reschedule([entry()]);
+      calls.clear();
       await service.reschedule([entry(), entry()]);
       final names = [for (final c in calls) c.method];
       expect(names, isNot(contains('cancelAll')));
+      expect(names, isNot(contains('cancel')));
+      expect(held, hasLength(2));
       expect(names.indexOf('cancelAllPendingNotifications'), greaterThan(-1));
       expect(
         names.indexOf('cancelAllPendingNotifications'),
@@ -120,12 +181,120 @@ void main() {
       expect(scheduled(), hasLength(2));
     });
 
+    test('$platform: an update that changes nothing erases nothing', () async {
+      use(platform);
+      final service = NotificationService();
+      final kept = entry();
+      await service.reschedule([kept]);
+      calls.clear();
+      refuseFirst = true;
+      final report = await service.reschedule([kept]);
+      expect(
+        calls.map((c) => c.method).where((m) => m.startsWith('cancel')),
+        isEmpty,
+      );
+      // EN: The update was refused, but the reminder already held is still right.
+      // FR: La mise à jour a été refusée, mais le rappel déjà détenu reste juste.
+      expect(held, hasLength(1));
+      expect(report.byAlertId[kept.alert.id], ReminderDelivery.scheduled);
+    });
+
+    test('$platform: a refused change does not leave the old date behind',
+        () async {
+      use(platform);
+      final service = NotificationService();
+      final old = entry();
+      await service.reschedule([old]);
+      refuseFirst = true;
+      final report = await service.reschedule([
+        ScheduledAlert(
+          alert: old.alert,
+          reachDate: old.reachDate,
+          fireMoment: old.fireMoment.add(const Duration(days: 1)),
+        ),
+      ]);
+      expect(held, isEmpty);
+      expect(report.byAlertId[old.alert.id], ReminderDelivery.failed);
+    });
+
+    test('$platform: each reminder is reported by itself', () async {
+      use(platform);
+      refuseFirst = true;
+      final first = entry(), second = entry();
+      final report = await NotificationService().reschedule([first, second]);
+      expect(report.blocked, isFalse);
+      expect(report.byAlertId, {
+        first.alert.id: ReminderDelivery.failed,
+        second.alert.id: ReminderDelivery.scheduled,
+      });
+    });
+
+    test('$platform: a refusal without an error is still seen', () async {
+      use(platform);
+      refuseSilently = true;
+      final one = entry();
+      final report = await NotificationService().reschedule([one]);
+      expect(report.byAlertId[one.alert.id], ReminderDelivery.failed);
+    });
+
+    test('$platform: without the list, the call result is believed', () async {
+      use(platform);
+      listUnavailable = true;
+      refuseFirst = true;
+      final first = entry(), second = entry();
+      final report = await NotificationService().reschedule([first, second]);
+      expect(report.byAlertId, {
+        first.alert.id: ReminderDelivery.failed,
+        second.alert.id: ReminderDelivery.scheduled,
+      });
+    });
+
+    test('$platform: beyond the limit, the latest ones wait', () async {
+      use(platform);
+      final all = [
+        for (var i = 0; i < AlertScheduler.maxPending + 2; i++)
+          ScheduledAlert(
+            alert: entry().alert,
+            reachDate: fire,
+            fireMoment: fire.add(Duration(days: i)),
+          ),
+      ];
+      final report =
+          await NotificationService().reschedule(all.reversed.toList());
+      expect(held, hasLength(AlertScheduler.maxPending));
+      expect(
+        [for (final e in all) report.byAlertId[e.alert.id]],
+        [
+          for (var i = 0; i < AlertScheduler.maxPending; i++)
+            ReminderDelivery.scheduled,
+          ReminderDelivery.waiting,
+          ReminderDelivery.waiting,
+        ],
+      );
+    });
+
+    test('$platform: notifications turned off are reported, without a prompt',
+        () async {
+      use(platform);
+      enabled = false;
+      final report = await NotificationService().reschedule([]);
+      expect(report.blocked, isTrue);
+      expect(calls.where((c) => c.method.startsWith('request')), isEmpty);
+    });
+
     test('$platform: permission is requested on demand', () async {
       use(platform);
       expect(await NotificationService().ensurePermissions(), isTrue);
       expect(calls.where((c) => c.method.startsWith('request')), hasLength(1));
     });
   }
+
+  test('Android: the alert channel turned off by itself is a block', () async {
+    use(TargetPlatform.android);
+    channelImportance = 0;
+    final report = await NotificationService().reschedule([entry()]);
+    expect(report.blocked, isTrue);
+  });
 
   test('an unknown zone falls back to UTC at the same instant', () async {
     use(TargetPlatform.android);

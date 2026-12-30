@@ -57,8 +57,10 @@ class _Scheduler implements AlertScheduler {
   }
 
   @override
-  Future<void> reschedule(List<ScheduledAlert> schedule) async =>
-      log.add('schedule');
+  Future<ScheduleReport> reschedule(List<ScheduledAlert> schedule) async {
+    log.add('schedule');
+    return const ScheduleReport();
+  }
 }
 
 // EN: A phone check that always refuses, so the lock screen stays up, with its

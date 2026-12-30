@@ -381,5 +381,11 @@
   "lockReason": "Desbloquear {appName}",
   "lockFailed": "No se desbloqueó. Puede intentarlo de nuevo.",
   "recordJobLabel": "Trabajo o contrato",
-  "recordVisitWorked": "Trabajó allí"
+  "recordVisitWorked": "Trabajó allí",
+
+  "alertDeliveryScheduled": "Recordatorio programado para el {date}, {time}.",
+  "alertDeliveryBlocked": "Este recordatorio no puede llegar: su teléfono no permite las notificaciones de {appName}. Permítalas en la configuración del teléfono, o desactive y vuelva a activar esta alerta.",
+  "alertDeliveryFailed": "Recordatorio no programado: el teléfono no lo aceptó. La app lo intenta de nuevo cada vez que usted la abre.",
+  "alertDeliveryWaiting": "Recordatorio en espera: solo se pueden programar los próximos {count} a la vez. Abra la app después de que llegue uno anterior para programar más.",
+  "alertDeliveryPassed": "La hora que eligió para este recordatorio ya pasó."
 }

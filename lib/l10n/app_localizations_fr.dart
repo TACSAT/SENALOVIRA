@@ -1591,4 +1591,27 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recordVisitWorked => 'Travaillé sur place';
+
+  @override
+  String alertDeliveryScheduled(String date, String time) {
+    return 'Rappel planifié pour le $date, $time.';
+  }
+
+  @override
+  String alertDeliveryBlocked(String appName) {
+    return 'Ce rappel ne peut pas arriver : votre téléphone n\'autorise pas les notifications de $appName. Autorisez-les dans les réglages du téléphone, ou désactivez puis réactivez cette alerte.';
+  }
+
+  @override
+  String get alertDeliveryFailed =>
+      'Rappel non planifié : le téléphone ne l\'a pas accepté. L\'appli réessaie à chaque ouverture.';
+
+  @override
+  String alertDeliveryWaiting(int count) {
+    return 'Rappel en attente : seuls les $count prochains peuvent être planifiés à la fois. Ouvrez l\'appli après l\'arrivée d\'un rappel plus proche pour en planifier d\'autres.';
+  }
+
+  @override
+  String get alertDeliveryPassed =>
+      'L\'heure choisie pour ce rappel est passée.';
 }
