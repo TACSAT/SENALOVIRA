@@ -88,6 +88,7 @@ void main() {
     Future<StorageService> launch(String what) async {
       final watch = Stopwatch()..start();
       final s = await StorageService.open(prefs, () async => files);
+      s.loadTrips();
       debugPrint('PASS $what: ${watch.elapsedMilliseconds} ms');
       return s;
     }

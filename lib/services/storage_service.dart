@@ -25,6 +25,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:snowbird_in_usa_tracker/models/day_alert.dart';
@@ -127,6 +128,13 @@ class StorageService {
   // FR: Ce que montre l'appli. Ne change qu'après l'écriture acceptée par l'appareil.
   RecordContents _contents;
 
+  // EN: The records already read at launch, by id. Reading a date is slow on Apple
+  //     devices, so launch does it once; a change to a list empties its part.
+  // FR: Les enregistrements déjà lus au lancement, par id. Lire une date est lent sur les
+  //     appareils Apple ; le lancement ne le fait donc qu'une fois. Un changement à une
+  //     liste vide sa partie.
+  final Map<RecordKind, Map<String, Object>> _parsed;
+
   // EN: Lists that only a newer app can read.
   // FR: Listes que seule une appli plus récente peut lire.
   final Set<RecordKind> _newer;
@@ -145,9 +153,11 @@ class StorageService {
     this._store,
     this._contents,
     this.loadProblem, {
+    Map<RecordKind, Map<String, Object>>? parsed,
     Set<RecordKind> newer = const {},
     bool unavailable = false,
-  })  : _newer = newer,
+  })  : _parsed = parsed ?? {},
+        _newer = newer,
         _unavailable = unavailable;
 
   // EN: Open the records at launch, copying them from the settings file the first time
@@ -162,7 +172,9 @@ class StorageService {
     SharedPreferences prefs, [
     Future<RecordFiles> Function() locate = RecordFiles.onThisPhone,
   ]) async {
-    final old = OldRecords.read(prefs);
+    // EN: Read only if it turns out to be needed: once the copy is verified, never.
+    // FR: Lu seulement si c'est nécessaire : une fois la copie vérifiée, jamais.
+    late final old = OldRecords.read(prefs);
     RecordFiles files;
     RecordOpening opening;
     RecordContents contents;
@@ -211,7 +223,8 @@ class StorageService {
       await OldRecords.forget(prefs);
     }
 
-    final bad = _unreadable(contents);
+    final parsed = <RecordKind, Map<String, Object>>{};
+    final bad = _unreadable(contents, parsed);
     final service = StorageService._(
       prefs,
       files,
@@ -222,6 +235,7 @@ class StorageService {
           : bad.isEmpty
               ? StorageLoadProblem.none
               : StorageLoadProblem.unreadable,
+      parsed: parsed,
     );
     await service._setAside(bad);
     await service._refreshSpare();
@@ -264,8 +278,14 @@ class StorageService {
         if (written.sameRecordsAs(wanted) && await open.isSound()) {
           await open.saveState({_sCopy: _verified});
           written.state[_sCopy] = _verified;
-          final service =
-              StorageService._(prefs, files, open, written, problem);
+          final service = StorageService._(
+            prefs,
+            files,
+            open,
+            written,
+            problem,
+            parsed: old.parsed,
+          );
           await service._refreshSpare();
           return service;
         }
@@ -283,6 +303,7 @@ class StorageService {
       null,
       wanted,
       problem,
+      parsed: old.parsed,
       newer: old.newer,
     );
   }
@@ -299,6 +320,7 @@ class StorageService {
         old.newer.isEmpty
             ? StorageLoadProblem.unreadable
             : StorageLoadProblem.newerVersion,
+        parsed: old.parsed,
         newer: old.newer,
         unavailable: true,
       );
@@ -381,26 +403,43 @@ class StorageService {
     T Function(Map<String, dynamic>) parse,
   ) =>
       [
-        for (final text in _contents.records[kind]!.values)
-          parse(jsonDecode(text) as Map<String, dynamic>),
+        for (final MapEntry(key: id, value: text)
+            in _contents.records[kind]!.entries)
+          _parsed[kind]?[id] as T? ??
+              parse(jsonDecode(text) as Map<String, dynamic>),
       ];
 
   // EN: Take out of [contents], and return, every row that is not a valid record of its
-  //     own id. One bad row never hides the others.
+  //     own id. One bad row never hides the others. The good ones go into [parsed].
   // FR: Retirer de [contents], et renvoyer, chaque ligne qui n'est pas un enregistrement
-  //     valide portant son propre id. Une mauvaise ligne ne cache jamais les autres.
-  static Map<RecordKind, List<String>> _unreadable(RecordContents contents) {
+  //     valide portant son propre id. Une mauvaise ligne ne cache jamais les autres. Les
+  //     bonnes vont dans [parsed].
+  static Map<RecordKind, List<String>> _unreadable(
+    RecordContents contents,
+    Map<RecordKind, Map<String, Object>> parsed,
+  ) {
     final bad = <RecordKind, List<String>>{};
     for (final kind in RecordKind.values) {
       contents.records[kind]!.removeWhere((id, text) {
         try {
           final json = jsonDecode(text) as Map<String, dynamic>;
-          final found = switch (kind) {
-            RecordKind.stays => Trip.fromJson(json).id,
-            RecordKind.visits => DayVisit.fromJson(json).id,
-            RecordKind.alerts => DayAlert.fromJson(json).id,
-          };
-          if (found == id) return false;
+          final Object record;
+          final String found;
+          switch (kind) {
+            case RecordKind.stays:
+              final stay = Trip.fromJson(json);
+              (record, found) = (stay, stay.id);
+            case RecordKind.visits:
+              final visit = DayVisit.fromJson(json);
+              (record, found) = (visit, visit.id);
+            case RecordKind.alerts:
+              final alert = DayAlert.fromJson(json);
+              (record, found) = (alert, alert.id);
+          }
+          if (found == id) {
+            (parsed[kind] ??= {})[id] = record;
+            return false;
+          }
         } catch (_) {
           // EN: Unreadable: set aside like a wrong id.
           // FR: Illisible : mis de côté comme un mauvais id.
@@ -467,6 +506,12 @@ class StorageService {
       await write(store);
     } on StorageWriteException {
       if (!await _rebuildIfDamaged(next)) rethrow;
+    }
+    for (final kind in RecordKind.values) {
+      if (!identical(before.records[kind], next.records[kind]) &&
+          !mapEquals(before.records[kind], next.records[kind])) {
+        _parsed.remove(kind);
+      }
     }
     _contents = next;
     if (_removesText(before, next)) await _refreshSpare(removed: true);

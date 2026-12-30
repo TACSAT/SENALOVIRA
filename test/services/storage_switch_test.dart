@@ -408,6 +408,23 @@ void main() {
     expect(prefs.containsKey(_stays), isTrue);
   });
 
+  // EN: Records read at launch are reused; after a change the new ones must show.
+  // FR: Les enregistrements lus au lancement sont réutilisés ; après un changement, les
+  //     nouveaux doivent apparaître.
+  test('a list read again after a change shows the change', () async {
+    await given({
+      _stays: _oldList([a, b]),
+    });
+    final files = filesIn(folder());
+    for (final edit in ['first', 'second']) {
+      final s = await launch(files);
+      expect(ids(s), {a.id, b.id});
+      await s.saveTrips([a.copyWith(notes: edit), b]);
+      expect(s.loadTrips().map((t) => t.notes), [edit, null]);
+      expect((await launch(files)).loadTrips().first.notes, edit);
+    }
+  });
+
   test('saves asked for together are kept in order', () async {
     await given({});
     final files = filesIn(folder());

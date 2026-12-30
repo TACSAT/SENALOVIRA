@@ -14,6 +14,7 @@ import 'package:uuid/uuid.dart';
 import 'package:snowbird_in_usa_tracker/logic/input_limits.dart';
 import 'package:snowbird_in_usa_tracker/models/crossing_info.dart';
 import 'package:snowbird_in_usa_tracker/models/place.dart';
+import 'package:snowbird_in_usa_tracker/models/stored_date.dart';
 import 'package:snowbird_in_usa_tracker/models/work_plan.dart';
 
 // EN: Distinguishes trips that have already happened from those the user intends
@@ -406,9 +407,9 @@ class Trip {
       throw FormatException('Trip JSON "$key" must be a string.');
     }
 
-    final arrival = DateTime.tryParse(readText('arrivalDate') ?? '');
+    final arrival = parseStoredDate(readText('arrivalDate') ?? '');
     final departureRaw = readText('departureDate');
-    final departure = DateTime.tryParse(departureRaw ?? '');
+    final departure = parseStoredDate(departureRaw ?? '');
     final isOpen = json.containsKey('departureDate') && departureRaw == null;
 
     if (arrival == null) {
@@ -497,8 +498,8 @@ class Trip {
 
     return Trip(
       id: id,
-      arrivalDate: _dateOnly(arrival),
-      departureDate: departure == null ? null : _dateOnly(departure),
+      arrivalDate: arrival,
+      departureDate: departure,
       status: status,
       name: _capText(readText('name'), InputLimits.maxTripNameLength),
       notes: _capText(readText('notes'), InputLimits.maxNotesLength),
@@ -506,11 +507,7 @@ class Trip {
       departureInfo: parseCrossing('departureInfo'),
       place: place,
       placeName: _placeNameFor(place, readText('placeName')),
-      work: _workFor(
-        parseWork(),
-        _dateOnly(arrival),
-        departure == null ? null : _dateOnly(departure),
-      ),
+      work: _workFor(parseWork(), arrival, departure),
       // EN: An unknown purpose (from a newer version) is dropped, not fatal:
       //     it changes no count.
       // FR: Un but inconnu (d'une version plus récente) est ignoré, sans

@@ -40,6 +40,13 @@ class OldRecords {
 
   final contents = RecordContents();
 
+  // EN: The same records already read, by id, so the app need not read them again.
+  // FR: Les mêmes enregistrements déjà lus, par id, pour que l'appli n'ait pas à les
+  //     relire.
+  final parsed = {
+    for (final kind in RecordKind.values) kind: <String, Object>{},
+  };
+
   // EN: Lists written by an app newer than [lastVersion]: not readable here.
   // FR: Listes écrites par une appli plus récente que [lastVersion] : illisibles ici.
   final newer = <RecordKind>{};
@@ -97,20 +104,20 @@ class OldRecords {
     }
   }
 
-  static (String, Map<String, dynamic>) _reread(
+  static (String, Map<String, dynamic>, Object) _reread(
     RecordKind kind,
     Map<String, dynamic> json,
   ) {
     switch (kind) {
       case RecordKind.stays:
         final stay = Trip.fromJson(json);
-        return (stay.id, stay.toJson());
+        return (stay.id, stay.toJson(), stay);
       case RecordKind.visits:
         final visit = DayVisit.fromJson(json);
-        return (visit.id, visit.toJson());
+        return (visit.id, visit.toJson(), visit);
       case RecordKind.alerts:
         final alert = DayAlert.fromJson(json);
-        return (alert.id, alert.toJson());
+        return (alert.id, alert.toJson(), alert);
     }
   }
 
@@ -153,16 +160,17 @@ class OldRecords {
       // FR: Tout intercepter : aucun enregistrement, si abîmé soit-il, ne doit empêcher
       //     l'appli de s'ouvrir.
       try {
-        var (id, json) = _reread(kind, item as Map<String, dynamic>);
+        var (id, json, record) = _reread(kind, item as Map<String, dynamic>);
         // EN: Two records with one id would become one in the database. The second
         //     gets an id of its own, so neither is lost.
         // FR: Deux enregistrements de même id n'en feraient qu'un dans la base. Le
         //     second reçoit son propre id ; aucun n'est perdu.
         if (records.containsKey(id)) {
-          id = const Uuid().v4();
-          json = {...json, 'id': id};
+          (id, json, record) =
+              _reread(kind, {...json, 'id': const Uuid().v4()});
         }
         records[id] = jsonEncode(json);
+        parsed[kind]![id] = record;
       } catch (_) {
         setAside();
       }
