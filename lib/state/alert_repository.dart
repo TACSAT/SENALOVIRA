@@ -25,10 +25,45 @@ import 'package:snowbird_in_usa_tracker/logic/alert_math.dart';
 import 'package:snowbird_in_usa_tracker/logic/day_counter.dart';
 import 'package:snowbird_in_usa_tracker/logic/presence_ledger.dart';
 import 'package:snowbird_in_usa_tracker/models/day_alert.dart';
+import 'package:snowbird_in_usa_tracker/models/day_visit.dart';
 import 'package:snowbird_in_usa_tracker/models/trip.dart';
 import 'package:snowbird_in_usa_tracker/services/alert_scheduler.dart';
 import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
+
+typedef _Keep = bool Function(TripStatus status, DateTime start);
+
+// EN: Where one alert stands, for the list and for the reminder.
+// FR: Où en est une alerte, pour la liste et pour le rappel.
+class AlertStatus {
+  // EN: Met today on recorded days alone.
+  // FR: Atteinte aujourd'hui avec les seuls jours consignés.
+  final bool reached;
+
+  // EN: Met today only if past plans happened.
+  // FR: Atteinte aujourd'hui seulement si des projets passés ont eu lieu.
+  final bool reachedOnlyWithPlans;
+
+  // EN: The next date the target is reached, or null; and whether that date
+  //     depends on planned days.
+  // FR: La prochaine date où la cible est atteinte, ou null ; et si cette date
+  //     dépend de jours planifiés.
+  final DateTime? reachDate;
+  final bool countsPlans;
+
+  // EN: Planned days up to today, in this alert's window, not confirmed as actual.
+  // FR: Jours planifiés jusqu'à aujourd'hui, dans la fenêtre de l'alerte, non
+  //     confirmés comme réels.
+  final int unconfirmedDays;
+
+  const AlertStatus({
+    required this.reached,
+    required this.reachDate,
+    this.reachedOnlyWithPlans = false,
+    this.countsPlans = false,
+    this.unconfirmedDays = 0,
+  });
+}
 
 class AlertRepository extends ChangeNotifier {
   final StorageService _storage;
@@ -132,14 +167,13 @@ class AlertRepository extends ChangeNotifier {
   //     en interne avant chaque remise au planificateur.
   List<ScheduledAlert> computeSchedule() {
     final now = _now();
-    final today = DateTime(now.year, now.month, now.day);
-    final trips = _tripRepository.countedStays;
 
     final schedule = <ScheduledAlert>[];
     for (final alert in _alerts) {
       if (!alert.enabled) continue;
 
-      final reachDate = _reachDate(alert, trips, today);
+      final status = statusOf(alert);
+      final reachDate = status.reachDate;
       if (reachDate == null) continue;
 
       final fireMoment = alert.fireMomentFor(reachDate);
@@ -150,115 +184,139 @@ class AlertRepository extends ChangeNotifier {
           alert: alert,
           reachDate: reachDate,
           fireMoment: fireMoment,
+          countsPlans: status.countsPlans,
         ),
       );
     }
     return schedule;
   }
 
-  // EN: Re-project a single alert's reach date for display purposes (returns
-  //     null when the target is never reached with the current trip data).
-  // FR: Reprojeter la date d'atteinte d'une seule alerte pour l'affichage
-  //     (retourne null quand la cible n'est jamais atteinte avec les données
-  //     de séjour actuelles).
-  DateTime? projectedReachDate(DayAlert alert) {
+  // EN: Where an alert stands today. Recorded days alone decide [AlertStatus.reached];
+  //     plans may only move the forecast, and the result says when they do.
+  //
+  //     One case needs care: an unconfirmed plan already carries the count past the
+  //     target, but the recorded days do not. The crossing with plans is then behind
+  //     us, so searching for it would find nothing and the reminder for the day the
+  //     recorded days get there would be lost. The forecast then leaves out plans
+  //     that have already started.
+  // FR: Où en est une alerte aujourd'hui. Seuls les jours consignés décident de
+  //     [AlertStatus.reached] ; les projets ne peuvent que déplacer la projection, et
+  //     le résultat dit quand ils le font.
+  //
+  //     Un cas demande de l'attention : un projet non confirmé porte déjà le compte
+  //     au-delà de la cible, mais pas les jours consignés. Le franchissement avec
+  //     projets est alors derrière nous ; le chercher ne donnerait rien, et le rappel
+  //     du jour où les jours consignés y arrivent serait perdu. La projection écarte
+  //     alors les projets déjà commencés.
+  AlertStatus statusOf(DayAlert alert) {
     final now = _now();
-    return _reachDate(
-      alert,
-      _tripRepository.countedStays,
-      DateTime(now.year, now.month, now.day),
+    final today = DateTime(now.year, now.month, now.day);
+    if (alert.kind == AlertKind.sinceLastVisit) {
+      // EN: Measured from the last ACTUAL departure, so plans play no part.
+      //     "Time since last visit" takes a place too (FEA-1). Calendar arithmetic
+      //     goes through the DateTime constructor so it stays DST-safe.
+      // FR: Mesuré depuis le dernier départ RÉEL : les projets n'y jouent aucun
+      //     rôle. « Temps depuis le dernier séjour » prend aussi un lieu (FEA-1).
+      //     L'arithmétique passe par le constructeur DateTime pour rester sûre face
+      //     à l'heure d'été.
+      final last = DayCounter.lastDeparture(
+        trips: _tripRepository.countedStays,
+        place: alert.place,
+      );
+      final reach = last == null
+          ? null
+          : DateTime(last.year, last.month, last.day + alert.thresholdDays);
+      return AlertStatus(
+        reached: reach != null && !reach.isAfter(today),
+        reachDate: reach,
+      );
+    }
+
+    bool recorded(TripStatus status, DateTime start) =>
+        status == TripStatus.actual;
+    bool all(TripStatus status, DateTime start) => true;
+    bool startedPlansLeftOut(TripStatus status, DateTime start) =>
+        status == TripStatus.actual || start.isAfter(today);
+
+    final recordedDays = _countToday(alert, today, recorded);
+    final withPlans = _countToday(alert, today, all);
+    final reached = recordedDays >= alert.thresholdDays;
+    final onlyWithPlans = !reached && withPlans >= alert.thresholdDays;
+
+    var reachDate = _firstReach(alert, today, all);
+    if (onlyWithPlans && reachDate != today) {
+      reachDate = _firstReach(alert, today, startedPlansLeftOut) ?? reachDate;
+    }
+    return AlertStatus(
+      reached: reached,
+      reachedOnlyWithPlans: onlyWithPlans,
+      reachDate: reachDate,
+      countsPlans:
+          reachDate != null && reachDate != _firstReach(alert, today, recorded),
+      unconfirmedDays: withPlans - recordedDays,
     );
   }
 
-  // EN: Whether the target is met as of today — arithmetic for display, so a past
-  //     crossing is not shown as "not reached". No judgment is attached to it.
-  // FR: Si la cible est atteinte en date d'aujourd'hui — arithmétique pour
-  //     l'affichage, pour qu'un franchissement passé ne soit pas montré comme « non
-  //     atteint ». Aucun jugement n'y est rattaché.
-  bool isReached(DayAlert alert) {
-    final now = _now();
-    final today = DateTime(now.year, now.month, now.day);
-    final trips = _tripRepository.countedStays;
-    switch (alert.kind) {
-      case AlertKind.dayCountThreshold:
-        if (_needsLedger(alert)) {
-          return AlertMath.countInLastDays(
-                stays: _tripRepository.trips,
-                visits: _tripRepository.visits,
-                place: alert.place,
-                convention: alert.convention,
-                measure: alert.measure,
-                windowDays: alert.windowDays,
-                today: today,
-              ) >=
-              alert.thresholdDays;
-        }
-        return DayCounter.countDaysInLastDays(
-              trips: trips,
+  DateTime? projectedReachDate(DayAlert alert) => statusOf(alert).reachDate;
+
+  bool isReached(DayAlert alert) => statusOf(alert).reached;
+
+  // EN: The count over the alert's window ending today, over the stays and visits
+  //     that [keep] accepts.
+  // FR: Le compte sur la fenêtre de l'alerte se terminant aujourd'hui, pour les
+  //     séjours et visites que [keep] accepte.
+  int _countToday(DayAlert alert, DateTime today, _Keep keep) =>
+      _needsLedger(alert)
+          ? AlertMath.countInLastDays(
+              stays: _stays(_tripRepository.trips, keep),
+              visits: _visits(keep),
+              place: alert.place,
+              convention: alert.convention,
+              measure: alert.measure,
+              windowDays: alert.windowDays,
+              today: today,
+            )
+          : DayCounter.countDaysInLastDays(
+              trips: _stays(_tripRepository.countedStays, keep),
               days: alert.windowDays,
               today: today,
               includeStatuses: const {TripStatus.actual, TripStatus.planned},
               place: alert.place,
-            ) >=
-            alert.thresholdDays;
-      case AlertKind.sinceLastVisit:
-        final reach = _reachDate(alert, trips, today);
-        return reach != null && !reach.isAfter(today);
-    }
-  }
+            );
 
-  // EN: Project an alert's reach date according to its kind (FR-9 / FR-10). This is
-  //     the ONLY place the two alert kinds diverge — everything downstream (delivery
-  //     time, lead, scheduling) is shared:
-  //       • dayCountThreshold — the first date the rolling count reaches the target
-  //         (actual + planned trips, since projecting forward is the point), or null
-  //         if never reached;
-  //       • sinceLastVisit    — the last ACTUAL departure plus the elapsed-days
-  //         target, or null if the user has recorded no actual visit yet. Calendar
-  //         arithmetic goes through the DateTime constructor (not Duration) so it
-  //         stays DST-safe, consistent with the rest of the engine.
-  // FR: Projeter la date d'atteinte d'une alerte selon son type (FR-9 / FR-10).
-  //     C'est le SEUL endroit où les deux types divergent — tout l'aval (heure,
-  //     préavis, planification) est partagé :
-  //       • dayCountThreshold — la première date où le compte glissant atteint la
-  //         cible (séjours réels + planifiés, la projection étant le but), ou null si
-  //         jamais atteinte ;
-  //       • sinceLastVisit    — le dernier départ RÉEL plus la cible de jours
-  //         écoulés, ou null si l'utilisateur n'a encore consigné aucun séjour réel.
-  //         L'arithmétique calendaire passe par le constructeur DateTime (pas
-  //         Duration) pour rester sûre face à l'heure d'été, comme le reste du moteur.
-  DateTime? _reachDate(DayAlert alert, List<Trip> trips, DateTime today) {
-    switch (alert.kind) {
-      case AlertKind.dayCountThreshold:
-        if (_needsLedger(alert)) {
-          return AlertMath.firstDateReaching(
-            stays: _tripRepository.trips,
-            visits: _tripRepository.visits,
-            place: alert.place,
-            convention: alert.convention,
-            measure: alert.measure,
-            thresholdDays: alert.thresholdDays,
-            windowDays: alert.windowDays,
-            from: today,
-            crossingOnly: true,
-          );
-        }
-        return DayCounter.firstDateReachingThreshold(
-          trips: trips,
-          thresholdDays: alert.thresholdDays,
-          windowDays: alert.windowDays,
-          from: today,
-          crossingOnly: true,
-          place: alert.place,
-        );
-      case AlertKind.sinceLastVisit:
-        // EN: "Time since last visit" takes a place too (FEA-1).
-        // FR: « Temps depuis le dernier séjour » prend aussi un lieu (FEA-1).
-        final last = DayCounter.lastDeparture(trips: trips, place: alert.place);
-        if (last == null) return null;
-        return DateTime(last.year, last.month, last.day + alert.thresholdDays);
-    }
-  }
+  // EN: The first date from today on where that count rises to the target.
+  // FR: La première date à partir d'aujourd'hui où ce compte monte à la cible.
+  DateTime? _firstReach(DayAlert alert, DateTime today, _Keep keep) =>
+      _needsLedger(alert)
+          ? AlertMath.firstDateReaching(
+              stays: _stays(_tripRepository.trips, keep),
+              visits: _visits(keep),
+              place: alert.place,
+              convention: alert.convention,
+              measure: alert.measure,
+              thresholdDays: alert.thresholdDays,
+              windowDays: alert.windowDays,
+              from: today,
+              crossingOnly: true,
+            )
+          : DayCounter.firstDateReachingThreshold(
+              trips: _stays(_tripRepository.countedStays, keep),
+              thresholdDays: alert.thresholdDays,
+              windowDays: alert.windowDays,
+              from: today,
+              crossingOnly: true,
+              place: alert.place,
+            );
+
+  static List<Trip> _stays(List<Trip> stays, _Keep keep) => [
+        for (final s in stays)
+          if (keep(s.status, s.arrivalDate)) s,
+      ];
+
+  List<DayVisit> _visits(_Keep keep) => [
+        for (final v in _tripRepository.visits)
+          if (keep(v.status, v.date)) v,
+      ];
 
   // EN: Any-part presence keeps the original DayCounter path (and its tests);
   //     end of day and days worked go through the ledger.

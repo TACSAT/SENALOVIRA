@@ -1012,6 +1012,24 @@ abstract class AppLocalizations {
   /// **'Reached as of today'**
   String get alertReached;
 
+  /// No description provided for @alertReachedOnlyWithPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reached on recorded days. With your planned days, the target is already met.'**
+  String get alertReachedOnlyWithPlans;
+
+  /// Under a projected date, and at the end of a reminder, when the date depends on planned stays or visits.
+  ///
+  /// In en, this message translates to:
+  /// **'This counts planned days.'**
+  String get alertCountsPlans;
+
+  /// No description provided for @alertUnconfirmedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 planned day up to today is not confirmed. Mark it as actual or delete it.} other{{count} planned days up to today are not confirmed. Mark them as actual or delete them.}}'**
+  String alertUnconfirmedDays(int count);
+
   /// No description provided for @exploreTitle.
   ///
   /// In en, this message translates to:

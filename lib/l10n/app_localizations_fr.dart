@@ -560,6 +560,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get alertReached => 'Atteinte en date d\'aujourd\'hui';
 
   @override
+  String get alertReachedOnlyWithPlans =>
+      'Non atteinte avec les jours consignés. Avec vos jours planifiés, la cible est déjà atteinte.';
+
+  @override
+  String get alertCountsPlans => 'Jours planifiés compris.';
+
+  @override
+  String alertUnconfirmedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count jours planifiés jusqu\'à aujourd\'hui ne sont pas confirmés. Marquez-les comme réels ou supprimez-les.',
+      one:
+          '1 jour planifié jusqu\'à aujourd\'hui n\'est pas confirmé. Marquez-le comme réel ou supprimez-le.',
+      zero: '0 jour planifié jusqu\'à aujourd\'hui n\'est pas confirmé.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get exploreTitle => 'Explorer les jours et projets';
 
   @override

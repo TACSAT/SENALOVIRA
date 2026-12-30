@@ -9,7 +9,10 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:snowbird_in_usa_tracker/logic/presence_ledger.dart';
 import 'package:snowbird_in_usa_tracker/models/day_alert.dart';
+import 'package:snowbird_in_usa_tracker/models/day_visit.dart';
+import 'package:snowbird_in_usa_tracker/models/place.dart';
 import 'package:snowbird_in_usa_tracker/models/trip.dart';
 import 'package:snowbird_in_usa_tracker/services/alert_scheduler.dart';
 import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
@@ -361,6 +364,112 @@ void main() {
       );
       expect(at(s, t, DateTime(2026, 2, 1)).isReached(alert), isFalse);
       expect(at(s, t, DateTime(2026, 3, 1)).isReached(alert), isTrue);
+    });
+
+    // EN: Issue #42: a plan nobody confirmed is not a recorded day. It may move a
+    //     forecast, which then says so, but never makes a target "reached".
+    // FR: Issue n° 42 : un projet que personne n'a confirmé n'est pas un jour
+    //     consigné. Il peut déplacer une projection, qui le dit alors, mais ne rend
+    //     jamais une cible « atteinte ».
+    for (final (name, change) in <(String, DayAlert Function(DayAlert))>[
+      ('any part of the day', (a) => a),
+      (
+        'end of day',
+        (a) => a.copyWith(convention: CountingConvention.endOfDay),
+      ),
+      ('days worked', (a) => a.copyWith(measure: AlertMeasure.worked)),
+    ]) {
+      test('an unconfirmed plan never makes a target reached: $name', () async {
+        final (s, t) = await data();
+        DayVisit visit(TripStatus status) => DayVisit.create(
+              date: DateTime(2026, 6, 9),
+              place: Place.unitedStates,
+              status: status,
+              worked: true,
+            );
+        // EN: A planned day visit has no night, so end of day needs a stay.
+        // FR: Une visite d'un jour n'a pas de nuit ; la fin de journée demande
+        //     donc un séjour.
+        Trip stay(TripStatus status) => Trip.create(
+              arrivalDate: DateTime(2026, 6, 9),
+              departureDate: DateTime(2026, 6, 10),
+              status: status,
+            );
+        final night = name == 'end of day';
+        final alert = change(target(1));
+        if (night) {
+          await t.addTrip(stay(TripStatus.planned));
+        } else {
+          await t.addVisit(visit(TripStatus.planned));
+        }
+        final now = DateTime(2026, 6, 10, 8);
+        final before = at(s, t, now).statusOf(alert);
+        expect(before.reached, isFalse);
+        expect(before.reachedOnlyWithPlans, isTrue);
+        expect(before.unconfirmedDays, greaterThan(0));
+
+        if (night) {
+          await t.addTrip(stay(TripStatus.actual));
+        } else {
+          await t.addVisit(visit(TripStatus.actual));
+        }
+        final after = at(s, t, now).statusOf(alert);
+        expect(after.reached, isTrue);
+        expect(after.reachedOnlyWithPlans, isFalse);
+      });
+    }
+
+    test('a forecast says when it depends on plans', () async {
+      final (s, t) = await data();
+      await t.addTrip(trip(DateTime(2026, 1, 1), DateTime(2026, 1, 10)));
+      await t.addTrip(
+        trip(DateTime(2026, 9, 1), DateTime(2026, 9, 30), TripStatus.planned),
+      );
+      await s.saveAlerts([target(20)]);
+      final planned = at(s, t, DateTime(2026, 6, 1, 8));
+      final status = planned.statusOf(planned.alerts.single);
+      expect(status.reachDate, DateTime(2026, 9, 10));
+      expect(status.countsPlans, isTrue);
+      expect(status.unconfirmedDays, 0);
+      expect(planned.computeSchedule().single.countsPlans, isTrue);
+    });
+
+    test('a forecast on recorded days alone does not mention plans', () async {
+      final (s, t) = await data();
+      await t.addTrip(trip(DateTime(2026, 11, 1), null));
+      await s.saveAlerts([target(30)]);
+      final r = at(s, t, DateTime(2026, 11, 5, 8));
+      expect(r.statusOf(r.alerts.single).countsPlans, isFalse);
+      expect(r.computeSchedule().single.countsPlans, isFalse);
+    });
+
+    test('an unconfirmed plan does not cancel the reminder of the recorded day',
+        () async {
+      final (s, t) = await data();
+      await t.addTrip(
+        trip(DateTime(2026, 9, 1), DateTime(2026, 9, 30), TripStatus.planned),
+      );
+      await t.addTrip(trip(DateTime(2026, 11, 1), null));
+      await s.saveAlerts([target(30)]);
+      final r = at(s, t, DateTime(2026, 11, 5, 8));
+      final status = r.statusOf(r.alerts.single);
+      expect(status.reached, isFalse);
+      expect(status.reachedOnlyWithPlans, isTrue);
+      expect(status.unconfirmedDays, 30);
+      expect(status.reachDate, DateTime(2026, 11, 30));
+      expect(r.computeSchedule().single.reachDate, DateTime(2026, 11, 30));
+    });
+
+    test('a plan reaching the target today keeps the reminder of today',
+        () async {
+      final (s, t) = await data();
+      await t.addTrip(
+        trip(DateTime(2026, 6, 1), DateTime(2026, 6, 30), TripStatus.planned),
+      );
+      await s.saveAlerts([target(10)]);
+      final r = at(s, t, DateTime(2026, 6, 10, 8));
+      expect(r.computeSchedule().single.fireMoment, DateTime(2026, 6, 10, 9));
+      expect(r.computeSchedule().single.countsPlans, isTrue);
     });
 
     test('refresh re-sends the schedule without any data change', () async {

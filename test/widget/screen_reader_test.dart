@@ -30,6 +30,7 @@ import 'package:snowbird_in_usa_tracker/l10n/app_localizations.dart';
 import 'package:snowbird_in_usa_tracker/services/device_auth.dart';
 import 'package:snowbird_in_usa_tracker/models/crossing_info.dart';
 import 'package:snowbird_in_usa_tracker/models/day_alert.dart';
+import 'package:snowbird_in_usa_tracker/models/day_visit.dart';
 import 'package:snowbird_in_usa_tracker/models/trip.dart';
 import 'package:snowbird_in_usa_tracker/screens/about_screen.dart';
 import 'package:snowbird_in_usa_tracker/screens/alerts_screen.dart';
@@ -446,6 +447,54 @@ void main() {
     expect(switches, anyElement(contains('120 days')));
     handle.dispose();
   });
+
+  // EN: What the reminder list says when only a plan reaches the target (#42).
+  // FR: Ce que dit la liste des alertes quand seul un projet atteint la cible
+  //     (n° 42).
+  for (final (locale, notReached, unconfirmed, reached) in [
+    ('en', 'Not reached on recorded days', '1 planned day', 'Reached as of'),
+    (
+      'fr',
+      'Non atteinte avec les jours',
+      '1 jour planifié',
+      'Atteinte en date'
+    ),
+    ('es', 'No alcanzada con los días', '1 día planeado', 'Alcanzada al día'),
+  ]) {
+    testWidgets('an unconfirmed plan is announced as such: $locale',
+        (tester) async {
+      final handle = tester.ensureSemantics();
+      final a = await _start(tester, size: tall, locale: locale);
+      DayVisit visit(TripStatus status) => DayVisit.create(
+            date: DateTime(now.year, now.month, now.day - 1),
+            place: Place.unitedStates,
+            status: status,
+          );
+      await a.trips.addVisit(visit(TripStatus.planned));
+      await a.alerts.addAlert(
+        DayAlert.create(
+          thresholdDays: 1,
+          windowDays: 365,
+          hour: 9,
+          minute: 0,
+        ),
+      );
+      await _open(tester, const AlertsScreen());
+      final before = _stops(tester).map((d) => d.label).join('\n');
+      expect(before, contains(notReached));
+      expect(before, contains(unconfirmed));
+      expect(before, isNot(contains(reached)));
+
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+      await a.trips.addVisit(visit(TripStatus.actual));
+      await _open(tester, const AlertsScreen());
+      final after = _stops(tester).map((d) => d.label).join('\n');
+      expect(after, contains(reached));
+      expect(after, isNot(contains(notReached)));
+      handle.dispose();
+    });
+  }
 
   testWidgets('the text-size slider has a name and its real size',
       (tester) async {

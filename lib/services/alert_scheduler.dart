@@ -35,10 +35,16 @@ class ScheduledAlert {
   final DateTime reachDate;
   final DateTime fireMoment;
 
+  // EN: True when the date holds only if planned days happen; the text says so.
+  // FR: Vrai quand la date ne tient que si des jours planifiés ont lieu ; le texte
+  //     le dit.
+  final bool countsPlans;
+
   const ScheduledAlert({
     required this.alert,
     required this.reachDate,
     required this.fireMoment,
+    this.countsPlans = false,
   });
 }
 
