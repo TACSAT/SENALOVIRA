@@ -21,6 +21,8 @@ import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/presence_settings.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
+import '../support/test_storage.dart';
+
 const _onboarded = {
   'snowbird.flags.disclaimerAck.v1': true,
   'snowbird.flags.backupReminderShown.v1': true,
@@ -74,7 +76,7 @@ Future<_App> _start(
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues(_onboarded);
   final app = _App()
-    ..storage = StorageService(await SharedPreferences.getInstance());
+    ..storage = await openStorage(await SharedPreferences.getInstance());
   app
     ..trips = TripRepository(app.storage)
     ..settings = PresenceSettings(app.storage);

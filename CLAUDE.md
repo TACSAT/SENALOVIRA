@@ -30,7 +30,8 @@ the app never judges, but it computes any published formula the user could do by
 4. **Data durability rides the OS phone backup — the app ships no bespoke backup
    feature.** Store data where iCloud/Google device backup captures it (never flag
    "exclude from backup"; keep Android `allowBackup` on) so it survives a phone
-   migration, but build no in-app backup/restore/export-for-backup or cloud option:
+   migration (only the spare copy and damaged files, `not-in-backup/`, are left out),
+   but build no in-app backup/restore/export-for-backup or cloud option:
    the record is sensitive (places over time, home base, days worked, notes), which is
    exactly why it stays on the device and nothing is ever sent to the developer; the OS
    backup is the user's own choice, under the user's own account (see PLAN.md → FR-11 /
@@ -101,14 +102,19 @@ the app never judges, but it computes any published formula the user could do by
   refuses overlapping or future actual trips; saves before changing memory.
 - `lib/state/alert_repository.dart` + `lib/services/notification_service.dart` — alerts,
   fired on the crossing day only.
-- `lib/services/storage_service.dart` — on-device persistence
-  (`shared_preferences`). Stored data carries `schemaVersion`; unreadable data is copied
-  to a `.quarantine` key before anything overwrites it. Raise the version on any change
-  an older app would misread.
+- `lib/services/storage_service.dart` — the only gateway to storage. Stays, visits, alerts,
+  home periods and tracked places are in SQLite (`DATABASE-DESIGN.md`); small preferences stay in
+  `shared_preferences`. Records are the models' JSON, read into memory at launch
+  (`StorageService.open`). Raise `schemaVersion` on any change an older app would misread.
+  `record_store.dart` = tables and transactions; `record_files.dart` = the check on a copy, the
+  spare, and recovery: **never open `records.db` for writing before checking a copy, because
+  Android deletes a damaged database**; `old_records.dart` = the lists kept before the database,
+  read once. Tests: `openStorage(prefs)` in `test/support/test_storage.dart` (real SQLite in
+  memory; same prefs = same phone), and real files in `test/services/`.
 - `lib/screens/` — UI screens. Places: `place_picker_screen.dart` (recent first, search,
   regions), `place_names.dart` (names come from the `placeName` ARB select, keyed by code
   with `-` → `_`), `move_flow.dart` ("I have moved…"), `split_stay_screen.dart`,
-  `visits_screen.dart` (day visits, stored under `snowbird.visits.v1`).
+  `visits_screen.dart` (day visits).
 - Main screen table: `lib/logic/presence_table.dart` (pure data from `PresenceLedger`)
   drawn by `screens/presence_table_card.dart`. Table and home-base preferences live in
   `state/presence_settings.dart` (`PresenceSettings`, a provider every widget-test wrapper

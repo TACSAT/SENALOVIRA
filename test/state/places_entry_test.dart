@@ -16,40 +16,26 @@ import 'package:snowbird_in_usa_tracker/models/crossing_info.dart';
 import 'package:snowbird_in_usa_tracker/models/day_visit.dart';
 import 'package:snowbird_in_usa_tracker/models/place.dart';
 import 'package:snowbird_in_usa_tracker/models/trip.dart';
+import 'package:snowbird_in_usa_tracker/services/record_store.dart';
 import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
+
+import '../support/test_storage.dart';
 
 final _today = DateTime(2026, 11, 26);
 final _on = Place.parse('CA-ON');
 final _yt = Place.parse('CA-YT');
 final _ny = Place.parse('US-NY');
 
-Future<(TripRepository, SharedPreferences, _Storage)> _repo() async {
+Future<(TripRepository, SharedPreferences, MemoryRecordFiles)> _repo() async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
-  final storage = _Storage(prefs);
-  return (TripRepository(storage, now: () => _today), prefs, storage);
+  final storage = await openStorage(prefs);
+  return (TripRepository(storage, now: () => _today), prefs, phoneOf(prefs));
 }
 
 // EN: Storage whose writes can be made to fail, as a full disk would.
 // FR: Stockage dont les écritures peuvent échouer, comme avec un disque plein.
-class _Storage extends StorageService {
-  _Storage(super.prefs);
-  bool fail = false;
-
-  @override
-  Future<void> saveTrips(List<Trip> trips) async {
-    if (fail) throw const StorageWriteException();
-    return super.saveTrips(trips);
-  }
-
-  @override
-  Future<void> saveVisits(List<DayVisit> visits) async {
-    if (fail) throw const StorageWriteException();
-    return super.saveVisits(visits);
-  }
-}
-
 Trip _open(Place place, DateTime arrival) => Trip.create(
       arrivalDate: arrival,
       departureDate: null,
@@ -131,10 +117,10 @@ void main() {
     });
 
     test('a failed save changes neither stay', () async {
-      final (repo, _, storage) = await _repo();
+      final (repo, _, phone) = await _repo();
       final current = _open(_on, DateTime(2026, 11, 1));
       await repo.addTrip(current);
-      storage.fail = true;
+      await phone.refuseWrites(true);
       await expectLater(
         repo.moveOn(current, DateTime(2026, 11, 20), _ny),
         throwsA(isA<StorageWriteException>()),
@@ -252,14 +238,14 @@ void main() {
       await repo.addVisit(
         DayVisit.create(date: DateTime(2026, 11, 3), place: _ny),
       );
-      final stored = jsonDecode(prefs.getString('snowbird.visits.v1')!) as Map;
-      expect(stored['schemaVersion'], StorageService.schemaVersion);
-      expect((stored['visits'] as List).single['place'], 'US-NY');
-      expect(prefs.getString('snowbird.trips.v1'), isNull);
-      final again = TripRepository(StorageService(prefs), now: () => _today);
+      final store = phoneOf(prefs).store!;
+      final stored = (await store.read(RecordKind.visits)).single;
+      expect((jsonDecode(stored) as Map)['place'], 'US-NY');
+      expect(await store.read(RecordKind.stays), isEmpty);
+      final again = TripRepository(await openStorage(prefs), now: () => _today);
       expect(again.visits.single.place, _ny);
       await again.deleteVisit(again.visits.single.id);
-      expect(TripRepository(StorageService(prefs)).visits, isEmpty);
+      expect(TripRepository(await openStorage(prefs)).visits, isEmpty);
     });
 
     test('an actual visit cannot be in the future; a planned one can',

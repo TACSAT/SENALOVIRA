@@ -80,9 +80,13 @@ class MissingRecordsNotice extends StatelessWidget {
             if (!brief) ...[
               const SizedBox(height: 4),
               Text(
-                newer
-                    ? strings.missingRecordsNewer(AppIdentity.name)
-                    : strings.missingRecordsUnreadable,
+                switch (problem) {
+                  StorageLoadProblem.newerVersion =>
+                    strings.missingRecordsNewer(AppIdentity.name),
+                  StorageLoadProblem.recovered =>
+                    strings.missingRecordsRecovered,
+                  _ => strings.missingRecordsUnreadable,
+                },
               ),
               if (canDismiss && !newer)
                 Align(

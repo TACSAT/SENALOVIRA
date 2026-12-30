@@ -28,8 +28,9 @@ import 'package:snowbird_in_usa_tracker/screens/about_screen.dart';
 import 'package:snowbird_in_usa_tracker/screens/alerts_screen.dart';
 import 'package:snowbird_in_usa_tracker/screens/reference_screen.dart';
 import 'package:snowbird_in_usa_tracker/screens/settings_screen.dart';
-import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/settings_controller.dart';
+
+import '../support/test_storage.dart';
 
 Widget _host({required Widget home}) {
   return MaterialApp(
@@ -50,7 +51,7 @@ void main() {
   testWidgets('Settings renders and the Dark option updates the controller',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    final storage = StorageService(await SharedPreferences.getInstance());
+    final storage = await openStorage(await SharedPreferences.getInstance());
     final settings = SettingsController(storage);
 
     await tester.pumpWidget(
@@ -116,7 +117,7 @@ void main() {
       'Alert editor hides the window field for the since-last-visit kind',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
-    final storage = StorageService(await SharedPreferences.getInstance());
+    final storage = await openStorage(await SharedPreferences.getInstance());
     await tester.pumpWidget(
       MultiProvider(
         providers: [

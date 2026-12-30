@@ -526,6 +526,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some saved stays or day visits could not be read, so they are not shown or counted, and totals may be too low. The original is kept on this device. Compare your list with your own papers and add what is missing.';
 
   @override
+  String get missingRecordsRecovered =>
+      'The file holding your records was damaged, so the app went back to its last good copy, if it had one. Recent changes, or all your records, may be missing, and totals may be wrong. The damaged file is kept on this device. Compare your list with your own papers and add what is missing.';
+
+  @override
   String missingRecordsNewer(String appName) {
     return 'Some of your data was saved by a newer version of $appName, so it is not shown or counted here, and totals may be too low. Please update the app.';
   }

@@ -23,6 +23,8 @@ import 'package:snowbird_in_usa_tracker/state/presence_settings.dart';
 import 'package:snowbird_in_usa_tracker/state/settings_controller.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
+import '../support/test_storage.dart';
+
 class _FakeAuth extends DeviceAuth {
   bool available = true;
   final List<bool> answers = [];
@@ -52,7 +54,7 @@ Future<(_FakeAuth, SettingsController)> _launch(
     'snowbird.settings.locale.v1': 'en',
     'snowbird.settings.appLock.v1': lock,
   });
-  final storage = StorageService(await SharedPreferences.getInstance());
+  final storage = await openStorage(await SharedPreferences.getInstance());
   final fake = auth ?? _FakeAuth();
   final settings = SettingsController(storage);
   await tester.pumpWidget(

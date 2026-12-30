@@ -39,6 +39,8 @@ import 'package:snowbird_in_usa_tracker/state/presence_settings.dart';
 import 'package:snowbird_in_usa_tracker/state/settings_controller.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
+import 'support/fresh_storage.dart';
+
 // EN: No notifications: a permission prompt would cover the screen.
 // FR: Aucune notification : une demande d'autorisation couvrirait l'écran.
 class _NoScheduler implements AlertScheduler {
@@ -91,7 +93,7 @@ void main() {
       await prefs.setBool('snowbird.flags.disclaimerAck.v1', true);
       await prefs.setBool('snowbird.flags.backupReminderShown.v1', true);
       final strings = lookupAppLocalizations(Locale(language));
-      final storage = StorageService(prefs);
+      final storage = await openFreshStorage(prefs);
       final settings = SettingsController(storage);
       final trips = TripRepository(storage);
       final places = PresenceSettings(storage);

@@ -531,6 +531,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudieron leer algunas estancias o visitas de un día guardadas, así que no se muestran ni se cuentan, y los totales pueden ser demasiado bajos. El original se conserva en este dispositivo. Compare su lista con sus propios papeles y agregue lo que falte.';
 
   @override
+  String get missingRecordsRecovered =>
+      'El archivo con sus datos estaba dañado, así que la aplicación volvió a su última copia correcta, si la tenía. Pueden faltar cambios recientes o todos sus datos, y los totales pueden ser incorrectos. El archivo dañado se conserva en este dispositivo. Compare su lista con sus propios papeles y agregue lo que falte.';
+
+  @override
   String missingRecordsNewer(String appName) {
     return 'Una parte de sus datos se guardó con una versión más nueva de $appName, así que no se muestra ni se cuenta aquí, y los totales pueden ser demasiado bajos. Actualice la app.';
   }

@@ -22,6 +22,8 @@ import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/presence_settings.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
+import '../support/test_storage.dart';
+
 class _App {
   late StorageService storage;
   late TripRepository trips;
@@ -43,7 +45,7 @@ Future<_App> _start(
     'snowbird.settings.workEnabled.v1': work,
   });
   final app = _App()
-    ..storage = StorageService(await SharedPreferences.getInstance());
+    ..storage = await openStorage(await SharedPreferences.getInstance());
   app
     ..trips = TripRepository(app.storage)
     ..settings = PresenceSettings(app.storage);

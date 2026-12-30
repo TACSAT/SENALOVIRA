@@ -73,6 +73,8 @@ import 'package:snowbird_in_usa_tracker/state/presence_settings.dart';
 import 'package:snowbird_in_usa_tracker/state/settings_controller.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
+import 'support/fresh_storage.dart';
+
 // EN: No notifications on a simulator pass: scheduling is checked by unit
 //     tests and on a real phone (checklist items 1 to 3).
 // FR: Aucune notification pendant la vérification sur simulateur : la
@@ -161,7 +163,7 @@ void main() {
         ],
       }),
     );
-    final storage = StorageService(prefs);
+    final storage = await openFreshStorage(prefs);
     final trips = TripRepository(storage);
     expect(trips.tripCount, 2);
     expect(trips.trips.every((t) => t.place == Place.unitedStates), isTrue);

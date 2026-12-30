@@ -81,13 +81,10 @@ class TripRepository extends ChangeNotifier {
 
   TripRepository(this._storage, {DateTime Function()? now})
       : _now = now ?? DateTime.now {
-    // EN: Load persisted trips synchronously during construction. SharedPreferences
-    //     returns a synchronous value after its async initialisation (completed in
-    //     main() before this constructor runs), so there is no I/O latency here.
-    // FR: Charger les séjours persistés de manière synchrone lors de la
-    //     construction. SharedPreferences retourne une valeur synchrone après son
-    //     initialisation asynchrone (terminée dans main() avant que ce constructeur
-    //     s'exécute), donc il n'y a pas de latence d'E/S ici.
+    // EN: Synchronous: StorageService.open() read everything into memory in main(),
+    //     before this constructor runs.
+    // FR: Synchrone : StorageService.open() a tout lu en mémoire dans main(), avant que
+    //     ce constructeur s'exécute.
     _trips.addAll(_storage.loadTrips());
     _visits.addAll(_storage.loadVisits());
   }
@@ -97,20 +94,19 @@ class TripRepository extends ChangeNotifier {
   //     liste.
   StorageLoadProblem get recordsProblem => _storage.recordsProblem;
 
-  // EN: The user says their records are complete again. Damaged text still in place
-  //     is first set aside by an ordinary save, so it is kept and the next launch
-  //     reads a clean list. Data from a newer version cannot be declared complete:
-  //     only an update can read it. Same queue as every other change.
-  // FR: L'utilisateur dit que ses données sont de nouveau complètes. Un texte abîmé
-  //     encore en place est d'abord mis de côté par un enregistrement ordinaire : il
-  //     est donc gardé, et le lancement suivant lit une liste saine. Des données
-  //     d'une version plus récente ne peuvent pas être déclarées complètes : seule
-  //     une mise à jour peut les lire. Même file que tout autre changement.
+  // EN: The user says their records are complete again. The originals stay set aside.
+  //     Data from a newer version cannot be declared complete: only an update can read
+  //     it. Same queue as every other change.
+  // FR: L'utilisateur dit que ses données sont de nouveau complètes. Les originaux
+  //     restent de côté. Des données d'une version plus récente ne peuvent pas être
+  //     déclarées complètes : seule une mise à jour peut les lire. Même file que tout
+  //     autre changement.
   Future<void> confirmRecordsChecked() {
     final result = _tail.then((_) async {
-      if (recordsProblem != StorageLoadProblem.unreadable) return;
-      if (_storage.tripsPending) await _storage.saveTrips(List.of(_trips));
-      if (_storage.visitsPending) await _storage.saveVisits(List.of(_visits));
+      if (recordsProblem == StorageLoadProblem.none ||
+          recordsProblem == StorageLoadProblem.newerVersion) {
+        return;
+      }
       await _storage.setMissingRecordsChecked();
       notifyListeners();
     });

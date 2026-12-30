@@ -26,6 +26,8 @@ import 'package:snowbird_in_usa_tracker/screens/trip_list_screen.dart';
 import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
+import '../support/test_storage.dart';
+
 Widget _wrap(StorageService storage, TripRepository trips) {
   return MultiProvider(
     providers: [
@@ -58,7 +60,7 @@ void _tallView(WidgetTester tester) {
 Future<(StorageService, TripRepository)> _freshRepo() async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
-  final storage = StorageService(prefs);
+  final storage = await openStorage(prefs);
   return (storage, TripRepository(storage));
 }
 
@@ -93,7 +95,7 @@ void main() {
       'snowbird.flags.backupReminderShown.v1': true,
     });
     final prefs = await SharedPreferences.getInstance();
-    final storage = StorageService(prefs);
+    final storage = await openStorage(prefs);
     final trips = TripRepository(storage);
 
     await tester.pumpWidget(_wrap(storage, trips));
@@ -111,7 +113,7 @@ void main() {
       'snowbird.flags.backupReminderShown.v1': true,
     });
     final prefs = await SharedPreferences.getInstance();
-    final storage = StorageService(prefs);
+    final storage = await openStorage(prefs);
     final trips = TripRepository(storage);
 
     await tester.pumpWidget(_wrap(storage, trips));
@@ -172,7 +174,7 @@ void main() {
       'snowbird.flags.backupReminderShown.v1': true,
     });
     final prefs = await SharedPreferences.getInstance();
-    final storage = StorageService(prefs);
+    final storage = await openStorage(prefs);
     final trips = TripRepository(storage);
     await trips.addTrip(
       Trip.create(
@@ -226,7 +228,7 @@ void main() {
     SharedPreferences.setMockInitialValues(
       {...onboarded, 'snowbird.trips.v1': '[{"id":5}]'},
     );
-    final storage = StorageService(await SharedPreferences.getInstance());
+    final storage = await openStorage(await SharedPreferences.getInstance());
     await tester.pumpWidget(_wrap(storage, TripRepository(storage)));
     await tester.pumpAndSettle();
     expect(find.text('Some saved data could not be read'), findsOneWidget);
@@ -236,7 +238,7 @@ void main() {
       (tester) async {
     _tallView(tester);
     SharedPreferences.setMockInitialValues(onboarded);
-    final storage = StorageService(await SharedPreferences.getInstance());
+    final storage = await openStorage(await SharedPreferences.getInstance());
     final trips = TripRepository(storage);
     final today = DateTime.now();
     await trips.addTrip(
@@ -277,7 +279,7 @@ void main() {
   testWidgets('a departure can be recorded on an open trip', (tester) async {
     _tallView(tester);
     SharedPreferences.setMockInitialValues(onboarded);
-    final storage = StorageService(await SharedPreferences.getInstance());
+    final storage = await openStorage(await SharedPreferences.getInstance());
     final trips = TripRepository(storage);
     final today = DateTime.now();
     await trips.addTrip(

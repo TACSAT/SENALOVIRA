@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EN: Android 12 and later. Everything is backed up and moved to a new phone, the records
+         file included, except the spare copy and damaged files: they would count towards
+         Android's 25 MB limit, and above it nothing at all is backed up. The folder name comes
+         from lib/services/record_files.dart.
+     FR: Android 12 et plus. Tout est sauvegardé et transféré vers un nouveau téléphone, y
+         compris le fichier des enregistrements, sauf le double et les fichiers abîmés : ils
+         compteraient dans la limite de 25 Mo d'Android, au-delà de laquelle plus rien n'est
+         sauvegardé. Le nom du dossier vient de lib/services/record_files.dart. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="databases/not-in-backup/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="databases/not-in-backup/" />
+    </device-transfer>
+</data-extraction-rules>

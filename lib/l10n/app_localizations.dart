@@ -970,6 +970,12 @@ abstract class AppLocalizations {
   /// **'Some saved stays or day visits could not be read, so they are not shown or counted, and totals may be too low. The original is kept on this device. Compare your list with your own papers and add what is missing.'**
   String get missingRecordsUnreadable;
 
+  /// Notice and launch message: the records file was damaged and an earlier copy, or an empty file, replaced it.
+  ///
+  /// In en, this message translates to:
+  /// **'The file holding your records was damaged, so the app went back to its last good copy, if it had one. Recent changes, or all your records, may be missing, and totals may be wrong. The damaged file is kept on this device. Compare your list with your own papers and add what is missing.'**
+  String get missingRecordsRecovered;
+
   /// No description provided for @missingRecordsNewer.
   ///
   /// In en, this message translates to:

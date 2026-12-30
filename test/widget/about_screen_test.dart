@@ -14,7 +14,7 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:snowbird_in_usa_tracker/config/app_links.dart';
 import 'package:snowbird_in_usa_tracker/l10n/app_localizations.dart';
 import 'package:snowbird_in_usa_tracker/main.dart'
-    show androidLicences, fontLicences;
+    show androidLicences, fmdbLicence, fontLicences;
 import 'package:snowbird_in_usa_tracker/screens/about_screen.dart';
 import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
@@ -103,6 +103,20 @@ void main() {
     expect(
       entry.paragraphs.map((p) => p.text).join(' '),
       contains('Apache License'),
+    );
+  });
+
+  test('FMDB brings its licence, on the iPhone only', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    expect(await fmdbLicence().isEmpty, isTrue);
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    final entry = await fmdbLicence().single;
+    expect(entry.packages, ['FMDB']);
+    expect(
+      entry.paragraphs.map((p) => p.text).join(' '),
+      contains('Flying Meat Inc.'),
     );
   });
 

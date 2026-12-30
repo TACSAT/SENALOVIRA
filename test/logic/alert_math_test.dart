@@ -19,9 +19,10 @@ import 'package:snowbird_in_usa_tracker/models/day_alert.dart';
 import 'package:snowbird_in_usa_tracker/models/place.dart';
 import 'package:snowbird_in_usa_tracker/models/trip.dart';
 import 'package:snowbird_in_usa_tracker/models/work_plan.dart';
-import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/alert_repository.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
+
+import '../support/test_storage.dart';
 
 final _today = DateTime(2026, 11, 26);
 final _on = Place.parse('CA-ON');
@@ -204,7 +205,7 @@ void main() {
 
   test('the repository watches only the alert\'s place', () async {
     SharedPreferences.setMockInitialValues({});
-    final storage = StorageService(await SharedPreferences.getInstance());
+    final storage = await openStorage(await SharedPreferences.getInstance());
     final trips = TripRepository(storage, now: () => _today);
     final alerts = AlertRepository(storage, trips, now: () => _today);
     await trips.addTrip(

@@ -19,11 +19,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/settings_controller.dart';
 
+import '../support/test_storage.dart';
+
 Future<StorageService> freshStorage([
   Map<String, Object> seed = const {},
 ]) async {
   SharedPreferences.setMockInitialValues(seed);
-  return StorageService(await SharedPreferences.getInstance());
+  return await openStorage(await SharedPreferences.getInstance());
 }
 
 void main() {

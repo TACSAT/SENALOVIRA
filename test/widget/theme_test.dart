@@ -17,6 +17,8 @@ import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/settings_controller.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
+import '../support/test_storage.dart';
+
 void main() {
   const light = Brightness.light;
   const dark = Brightness.dark;
@@ -63,7 +65,7 @@ void main() {
       'snowbird.flags.backupReminderShown.v1': true,
       'snowbird.settings.locale.v1': 'en',
     });
-    storage = StorageService(await SharedPreferences.getInstance());
+    storage = await openStorage(await SharedPreferences.getInstance());
   });
 
   testWidgets('follows the phone by default', (tester) async {

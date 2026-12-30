@@ -265,9 +265,12 @@ class _TripListScreenState extends State<TripListScreen> {
       final strings = AppLocalizations.of(context);
       await _showAck(
         title: strings.storageProblemTitle,
-        body: storage.loadProblem == StorageLoadProblem.newerVersion
-            ? strings.storageNewerBody(AppIdentity.name)
-            : strings.storageProblemBody,
+        body: switch (storage.loadProblem) {
+          StorageLoadProblem.newerVersion =>
+            strings.storageNewerBody(AppIdentity.name),
+          StorageLoadProblem.recovered => strings.missingRecordsRecovered,
+          _ => strings.storageProblemBody,
+        },
         button: strings.backupReminderAcknowledge,
       );
     }

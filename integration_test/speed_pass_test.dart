@@ -38,6 +38,8 @@ import 'package:snowbird_in_usa_tracker/state/presence_settings.dart';
 import 'package:snowbird_in_usa_tracker/state/settings_controller.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
+import 'support/fresh_storage.dart';
+
 class _NoScheduler implements AlertScheduler {
   @override
   Future<bool> ensurePermissions() async => true;
@@ -91,8 +93,24 @@ void main() {
       await prefs.clear();
       await prefs.setBool('snowbird.flags.disclaimerAck.v1', true);
       await prefs.setBool('snowbird.flags.backupReminderShown.v1', true);
-      final storage = StorageService(prefs);
-      await timed('save', () => storage.saveTrips(stays));
+      final files = await freshFiles();
+      final first = await StorageService.open(prefs, () async => files);
+      await timed('save', () => first.saveTrips(stays));
+      // EN: What a normal launch does before the first screen: check a copy of the
+      //     file, open it, read every record, refresh the spare.
+      // FR: Ce que fait un lancement normal avant le premier écran : vérifier une copie
+      //     du fichier, l'ouvrir, lire chaque enregistrement, refaire le double.
+      final storage = await timed(
+        'open',
+        () => StorageService.open(prefs, () async => files),
+      );
+      await timed(
+        'edit one',
+        () => storage.saveTrips([
+          stays.first.copyWith(notes: 'edited'),
+          ...stays.skip(1),
+        ]),
+      );
       final trips = await timed('load', () async => TripRepository(storage));
       expect(trips.tripCount, count);
 

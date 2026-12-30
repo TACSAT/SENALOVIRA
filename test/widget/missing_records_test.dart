@@ -22,11 +22,14 @@ import 'package:snowbird_in_usa_tracker/screens/explore_screen.dart';
 import 'package:snowbird_in_usa_tracker/screens/export_screen.dart';
 import 'package:snowbird_in_usa_tracker/services/record_exporter.dart';
 import 'package:snowbird_in_usa_tracker/services/record_text.dart';
+import 'package:snowbird_in_usa_tracker/services/record_store.dart';
 import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/alert_repository.dart';
 import 'package:snowbird_in_usa_tracker/state/presence_settings.dart';
 import 'package:snowbird_in_usa_tracker/state/settings_controller.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
+
+import '../support/test_storage.dart';
 
 const _tripsStore = 'snowbird.trips.v1';
 
@@ -49,6 +52,7 @@ Future<SharedPreferences> _start(
   double scale = 1,
   bool dismissLaunch = true,
   bool firstLaunch = false,
+  bool recovered = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -61,15 +65,20 @@ Future<SharedPreferences> _start(
     'snowbird.flags.placesNoteShown.v1': !firstLaunch,
     'snowbird.settings.locale.v1': locale,
     _tripsStore: stored,
+    'snowbird.alerts.v1': jsonEncode([
+      DayAlert.create(thresholdDays: 30, windowDays: 365, hour: 9, minute: 0)
+          .toJson(),
+    ]),
   });
   final prefs = await SharedPreferences.getInstance();
-  final storage = StorageService(prefs);
+  if (recovered) {
+    await openStorage(prefs);
+    phoneOf(prefs).recovered = true;
+  }
+  final storage = await openStorage(prefs);
   final trips = TripRepository(storage);
   final alerts = AlertRepository(storage, trips);
   addTearDown(alerts.dispose);
-  await alerts.addAlert(
-    DayAlert.create(thresholdDays: 30, windowDays: 365, hour: 9, minute: 0),
-  );
   await tester.pumpWidget(
     MultiProvider(
       providers: [
@@ -258,7 +267,10 @@ void main() {
     await tester.tap(find.text('Hide the warning'));
     await tester.pumpAndSettle();
     expect(find.text(title), findsNothing);
-    expect(prefs.getStringList('$_tripsStore.quarantine'), [_damaged]);
+    expect(
+      await phoneOf(prefs).store!.readSetAside(RecordKind.stays),
+      [_damaged],
+    );
     await _open(tester, const ExportScreen());
     expect(find.textContaining('may be incomplete'), findsNothing);
   });
@@ -275,6 +287,33 @@ void main() {
     );
     expect(find.textContaining('newer version of'), findsOneWidget);
     expect(find.text('I have checked my records'), findsNothing);
+  });
+
+  testWidgets('after a damaged file, the message and the notice say so',
+      (tester) async {
+    for (final locale in ['en', 'fr', 'es']) {
+      final text =
+          lookupAppLocalizations(Locale(locale)).missingRecordsRecovered;
+      final prefs = await _start(
+        tester,
+        stored: '[]',
+        locale: locale,
+        dismissLaunch: false,
+        recovered: true,
+      );
+      final dialog = find.byType(AlertDialog);
+      expect(
+        find.descendant(of: dialog, matching: find.text(text)),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.descendant(of: dialog, matching: find.byType(FilledButton)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(text), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      phoneOf(prefs).recovered = false;
+    }
   });
 
   testWidgets('a what-if result carries the short warning', (tester) async {

@@ -13,8 +13,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snowbird_in_usa_tracker/models/day_visit.dart';
 import 'package:snowbird_in_usa_tracker/models/place.dart';
 import 'package:snowbird_in_usa_tracker/models/trip.dart';
+import 'package:snowbird_in_usa_tracker/services/record_store.dart';
 import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
+
+import '../support/test_storage.dart';
 
 const _trips = 'snowbird.trips.v1';
 const _visits = 'snowbird.visits.v1';
@@ -24,13 +27,6 @@ Trip _stay(int month) => Trip.create(
       departureDate: DateTime(2026, month, 5),
       status: TripStatus.actual,
     );
-
-class _FailingStorage extends StorageService {
-  _FailingStorage(super.prefs);
-  @override
-  Future<void> setMissingRecordsChecked() async =>
-      throw const StorageWriteException();
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -43,10 +39,13 @@ void main() {
 
   // EN: As a new launch would read it.
   // FR: Comme le lirait un nouveau lancement.
-  TripRepository launch() => TripRepository(
-        StorageService(prefs),
+  Future<TripRepository> launch() async => TripRepository(
+        await openStorage(prefs),
         now: () => DateTime(2026, 12, 29),
       );
+
+  Future<List<String>> aside(RecordKind kind) =>
+      phoneOf(prefs).store!.readSetAside(kind);
 
   final damaged = jsonEncode([
     _stay(1).toJson(),
@@ -56,12 +55,12 @@ void main() {
   test('it survives a save and a restart, until the user has checked',
       () async {
     await given({_trips: damaged});
-    final first = launch();
+    final first = await launch();
     expect(first.recordsProblem, StorageLoadProblem.unreadable);
     await first.addTrip(_stay(2));
     expect(first.recordsProblem, StorageLoadProblem.unreadable);
 
-    final second = launch();
+    final second = await launch();
     expect(second.tripCount, 2);
     expect(second.recordsProblem, StorageLoadProblem.unreadable);
 
@@ -70,28 +69,31 @@ void main() {
     await second.confirmRecordsChecked();
     expect(told, 1);
     expect(second.recordsProblem, StorageLoadProblem.none);
-    expect(launch().recordsProblem, StorageLoadProblem.none);
-    expect(prefs.getStringList('$_trips.quarantine'), [damaged]);
+    expect((await launch()).recordsProblem, StorageLoadProblem.none);
+    expect(await aside(RecordKind.stays), [damaged]);
   });
 
   test('checking before any save keeps the original and the good records',
       () async {
     await given({_trips: damaged, _visits: '[{"id":'});
-    final repo = launch();
+    final repo = await launch();
     await repo.confirmRecordsChecked();
     expect(repo.recordsProblem, StorageLoadProblem.none);
-    final next = launch();
+    final next = await launch();
     expect(next.recordsProblem, StorageLoadProblem.none);
     expect(next.tripCount, 1);
-    expect(prefs.getStringList('$_trips.quarantine'), [damaged]);
-    expect(prefs.getStringList('$_visits.quarantine'), ['[{"id":']);
+    expect(await aside(RecordKind.stays), [damaged]);
+    expect(await aside(RecordKind.visits), ['[{"id":']);
   });
 
   test('new damage brings the warning back', () async {
     await given({_trips: damaged});
-    await launch().confirmRecordsChecked();
-    await prefs.setString(_visits, 'broken');
-    final repo = launch();
+    await (await launch()).confirmRecordsChecked();
+    await phoneOf(prefs).store!.database.insert(
+      'visits',
+      {'id': 'x', 'data': 'broken'},
+    );
+    final repo = await launch();
     expect(repo.recordsProblem, StorageLoadProblem.unreadable);
     await repo.addVisit(
       DayVisit.create(
@@ -100,13 +102,13 @@ void main() {
         status: TripStatus.actual,
       ),
     );
-    expect(launch().recordsProblem, StorageLoadProblem.unreadable);
+    expect((await launch()).recordsProblem, StorageLoadProblem.unreadable);
   });
 
   test('data from a newer version cannot be declared checked', () async {
     final raw = jsonEncode({'schemaVersion': 999, 'trips': <Object>[]});
     await given({_trips: raw});
-    final repo = launch();
+    final repo = await launch();
     expect(repo.recordsProblem, StorageLoadProblem.newerVersion);
     await repo.confirmRecordsChecked();
     expect(repo.recordsProblem, StorageLoadProblem.newerVersion);
@@ -115,15 +117,17 @@ void main() {
 
   test('damaged alerts and clean data raise no warning', () async {
     await given({'snowbird.alerts.v1': '[{"id":5}]'});
-    final storage = StorageService(prefs)..loadAlerts();
+    final storage = await openStorage(prefs)
+      ..loadAlerts();
     expect(storage.loadProblem, StorageLoadProblem.unreadable);
     expect(storage.recordsProblem, StorageLoadProblem.none);
-    expect(launch().recordsProblem, StorageLoadProblem.none);
+    expect((await launch()).recordsProblem, StorageLoadProblem.none);
   });
 
   test('a refused write leaves the warning up', () async {
     await given({_trips: damaged});
-    final repo = TripRepository(_FailingStorage(prefs));
+    final repo = await launch();
+    await phoneOf(prefs).refuseWrites(true);
     await expectLater(
       repo.confirmRecordsChecked(),
       throwsA(isA<StorageWriteException>()),
@@ -136,6 +140,6 @@ void main() {
       '$_trips.quarantine': 'text',
       'snowbird.flags.missingChecked.v1': 'text',
     });
-    expect(launch().recordsProblem, StorageLoadProblem.none);
+    expect((await launch()).recordsProblem, StorageLoadProblem.none);
   });
 }

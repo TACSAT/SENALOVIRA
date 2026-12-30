@@ -27,6 +27,8 @@ import 'package:snowbird_in_usa_tracker/state/presence_settings.dart';
 import 'package:snowbird_in_usa_tracker/state/settings_controller.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
+import '../support/test_storage.dart';
+
 class _Scheduler implements AlertScheduler {
   int calls = 0;
   @override
@@ -35,19 +37,9 @@ class _Scheduler implements AlertScheduler {
   Future<void> reschedule(List<ScheduledAlert> schedule) async => calls++;
 }
 
-class _Storage extends StorageService {
-  _Storage(super.prefs);
-  bool fail = false;
-  @override
-  Future<void> saveVisits(List<DayVisit> visits) async {
-    if (fail) throw const StorageWriteException();
-    return super.saveVisits(visits);
-  }
-}
-
 class _App {
   late final SharedPreferences prefs;
-  late final _Storage storage;
+  late final StorageService storage;
   late final TripRepository trips;
   late final AlertRepository alerts;
   final scheduler = _Scheduler();
@@ -74,7 +66,7 @@ Future<_App> _start(
     'snowbird.settings.workEnabled.v1': work,
   });
   final app = _App()..prefs = await SharedPreferences.getInstance();
-  app.storage = _Storage(app.prefs);
+  app.storage = await openStorage(app.prefs);
   app.trips = TripRepository(app.storage);
   app.alerts =
       AlertRepository(app.storage, app.trips, scheduler: app.scheduler);
@@ -153,7 +145,7 @@ void main() {
     expect(app.alerts.isReached(alert), isTrue);
     expect(app.scheduler.calls, greaterThan(before));
     expect(
-      TripRepository(StorageService(app.prefs)).visits.single.id,
+      TripRepository(await openStorage(app.prefs)).visits.single.id,
       visit.id,
     );
   });
@@ -184,7 +176,7 @@ void main() {
       (tester) async {
     final visit = _visit(status: TripStatus.planned);
     final app = await _start(tester, visits: [visit]);
-    app.storage.fail = true;
+    await phoneOf(app.prefs).refuseWrites(true);
     await _tap(tester, find.byType(ListTile));
     await _tap(tester, find.text('Actual'));
     await _tap(tester, find.text('Save'));
@@ -197,7 +189,7 @@ void main() {
     );
     expect(app.trips.visits.single.status, TripStatus.planned);
     expect(
-      TripRepository(StorageService(app.prefs)).visits.single.status,
+      TripRepository(await openStorage(app.prefs)).visits.single.status,
       TripStatus.planned,
     );
   });
@@ -219,13 +211,13 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final visit = DayVisit.create(date: DateTime(2026, 6, 9), place: _quebec);
-    await TripRepository(StorageService(prefs)).addVisit(visit);
+    await TripRepository(await openStorage(prefs)).addVisit(visit);
     // EN: The phone's clock is now set before the visit: a note on it can still be
     //     corrected, but its date cannot move to another future day.
     // FR: L'horloge du téléphone est maintenant réglée avant la visite : on peut
     //     encore la corriger, mais pas la déplacer à un autre jour futur.
     final repo = TripRepository(
-      StorageService(prefs),
+      await openStorage(prefs),
       now: () => DateTime(2026, 6, 1),
     );
     await repo.updateVisit(visit.copyWith(worked: true));

@@ -10,19 +10,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:snowbird_in_usa_tracker/logic/presence_ledger.dart';
 import 'package:snowbird_in_usa_tracker/models/home_base.dart';
 import 'package:snowbird_in_usa_tracker/models/place.dart';
-import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/presence_settings.dart';
+
+import '../support/test_storage.dart';
 
 Future<(PresenceSettings, SharedPreferences)> _settings([
   Map<String, Object> initial = const {},
 ]) async {
   SharedPreferences.setMockInitialValues(initial);
   final prefs = await SharedPreferences.getInstance();
-  return (PresenceSettings(StorageService(prefs)), prefs);
+  return (PresenceSettings(await openStorage(prefs)), prefs);
 }
 
-PresenceSettings _reload(SharedPreferences prefs) =>
-    PresenceSettings(StorageService(prefs));
+Future<PresenceSettings> _reload(SharedPreferences prefs) async =>
+    PresenceSettings(await openStorage(prefs));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -49,7 +50,7 @@ void main() {
         pinned: true,
       ),
     );
-    final again = _reload(prefs);
+    final again = await _reload(prefs);
     expect(
       again.tracked!.map((t) => t.place),
       [Place.canada, on, Place.unitedStates],
@@ -60,15 +61,15 @@ void main() {
     expect(again.tracked!.first.place, Place.canada, reason: 'already first');
     await again.removeTracked(on);
     await again.setAutomatic(true);
-    expect(_reload(prefs).tracked, isNull);
+    expect((await _reload(prefs)).tracked, isNull);
   });
 
   test('expanded countries are remembered', () async {
     final (s, prefs) = await _settings();
     await s.setExpanded(Place.canada, true);
-    expect(_reload(prefs).isExpanded(Place.canada), isTrue);
+    expect((await _reload(prefs)).isExpanded(Place.canada), isTrue);
     await s.setExpanded(Place.canada, false);
-    expect(_reload(prefs).isExpanded(Place.canada), isFalse);
+    expect((await _reload(prefs)).isExpanded(Place.canada), isFalse);
   });
 
   test('home base: needs a place; first period turns it on; off keeps it',
@@ -83,7 +84,7 @@ void main() {
     );
     await s.setHomeEnabled(false);
     expect(s.home.isOff, isTrue);
-    final again = _reload(prefs);
+    final again = await _reload(prefs);
     expect(again.homeEnabled, isFalse);
     expect(again.homePeriods, hasLength(2));
     await again.setHomeEnabled(true);

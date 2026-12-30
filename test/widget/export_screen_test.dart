@@ -21,6 +21,8 @@ import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:snowbird_in_usa_tracker/state/presence_settings.dart';
 import 'package:snowbird_in_usa_tracker/state/trip_repository.dart';
 
+import '../support/test_storage.dart';
+
 Future<void> _start(WidgetTester tester, {required bool work}) async {
   tester.view.physicalSize = const Size(800, 2400);
   tester.view.devicePixelRatio = 1;
@@ -28,7 +30,7 @@ Future<void> _start(WidgetTester tester, {required bool work}) async {
   SharedPreferences.setMockInitialValues({
     'snowbird.settings.workEnabled.v1': work,
   });
-  final storage = StorageService(await SharedPreferences.getInstance());
+  final storage = await openStorage(await SharedPreferences.getInstance());
   final trips = TripRepository(storage);
   for (final (code, a, d, notes) in [
     ('US-FL', DateTime(2026, 1, 5), DateTime(2026, 3, 31), null),

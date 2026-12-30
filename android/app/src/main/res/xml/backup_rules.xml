@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EN: Android 11 and earlier. Same rule as data_extraction_rules.xml.
+     FR: Android 11 et moins. Même règle que data_extraction_rules.xml. -->
+<full-backup-content>
+    <exclude domain="root" path="databases/not-in-backup/" />
+</full-backup-content>

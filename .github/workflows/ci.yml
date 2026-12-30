@@ -64,6 +64,14 @@ jobs:
       - run: flutter build apk --release
       - name: The app has no network permission
         run: tools/check_apk_permissions.sh build/app/outputs/flutter-apk/app-release.apk
+      # EN: The app uses the phone's own SQLite; the library the tests bring must stay out.
+      # FR: L'appli utilise le SQLite du téléphone ; la bibliothèque des tests doit rester
+      #     dehors.
+      - name: The app ships no SQLite library of its own
+        run: |
+          libs="$(unzip -Z1 build/app/outputs/flutter-apk/app-release.apk 'lib/*')"
+          grep -q libflutter.so <<<"$libs"
+          ! grep -i sqlite <<<"$libs"
       # EN: After the build, which creates the Gradle wrapper that git ignores.
       # FR: Après le build, qui crée le lanceur Gradle ignoré par git.
       - name: Android age signal tests
