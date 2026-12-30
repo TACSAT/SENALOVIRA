@@ -551,7 +551,8 @@ the small ones (R5, R6), then R3 with D2.
 
 ### Owner decisions (approved 2026-12-29)
 
-- **D1, storage: move to a database before the first public release.** Stays, visits and alerts are
+- **D1, storage: move to a database before the first public release.** Design: `DATABASE-DESIGN.md`
+  (approved). Stays, visits and alerts are
   kept with `shared_preferences`, whose own page says it "must not be used for storing critical
   data". They move to a transactional on-device database (L) while there is no public data to
   convert. Conditions: the file stays inside the phone backup (FR-11); the old copy is removed only
