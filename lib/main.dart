@@ -65,6 +65,7 @@ void main() async {
   //     leur licence de lui-même. Lue seulement à l'ouverture de la page des licences.
   LicenseRegistry.addLicense(fontLicences);
   LicenseRegistry.addLicense(androidLicences);
+  LicenseRegistry.addLicense(fmdbLicence);
 
   final prefs = await SharedPreferences.getInstance();
   final storage = StorageService(prefs);
@@ -151,6 +152,18 @@ Stream<LicenseEntry> fontLicences() async* {
   yield LicenseEntryWithLineBreaks(
     const ['Roboto'],
     await rootBundle.loadString('assets/fonts/LICENSE.txt'),
+  );
+}
+
+// EN: sqflite contains FMDB in its iPhone code only, with a licence of its own that
+//     Flutter does not find by itself.
+// FR: sqflite contient FMDB dans son code iPhone seulement, avec sa propre licence que
+//     Flutter ne trouve pas de lui-même.
+Stream<LicenseEntry> fmdbLicence() async* {
+  if (defaultTargetPlatform != TargetPlatform.iOS) return;
+  yield LicenseEntryWithLineBreaks(
+    const ['FMDB'],
+    await rootBundle.loadString('assets/licences/fmdb.txt'),
   );
 }
 
