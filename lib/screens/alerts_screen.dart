@@ -41,6 +41,7 @@ import 'package:snowbird_in_usa_tracker/l10n/app_localizations.dart';
 import 'package:snowbird_in_usa_tracker/logic/input_limits.dart';
 import 'package:snowbird_in_usa_tracker/models/day_alert.dart';
 import 'package:snowbird_in_usa_tracker/screens/labeled_field.dart';
+import 'package:snowbird_in_usa_tracker/screens/missing_records_notice.dart';
 import 'package:snowbird_in_usa_tracker/screens/pickers.dart';
 import 'package:snowbird_in_usa_tracker/screens/section_heading.dart';
 import 'package:snowbird_in_usa_tracker/screens/value_row.dart';
@@ -72,8 +73,13 @@ class AlertsScreen extends StatelessWidget {
               ),
             )
           : ListView.builder(
-              itemCount: alerts.length,
-              itemBuilder: (context, index) => _AlertTile(alert: alerts[index]),
+              itemCount: alerts.length + 1,
+              itemBuilder: (context, index) => index == 0
+                  ? const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      child: MissingRecordsNotice(),
+                    )
+                  : _AlertTile(alert: alerts[index - 1]),
             ),
       floatingActionButton: FloatingActionButton(
         tooltip: strings.addAlert,

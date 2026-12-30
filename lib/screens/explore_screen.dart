@@ -23,6 +23,7 @@ import 'package:snowbird_in_usa_tracker/l10n/app_localizations.dart';
 import 'package:snowbird_in_usa_tracker/logic/input_limits.dart';
 import 'package:snowbird_in_usa_tracker/logic/projection.dart';
 import 'package:snowbird_in_usa_tracker/models/trip.dart';
+import 'package:snowbird_in_usa_tracker/screens/missing_records_notice.dart';
 import 'package:snowbird_in_usa_tracker/screens/pickers.dart';
 import 'package:snowbird_in_usa_tracker/screens/section_heading.dart';
 import 'package:snowbird_in_usa_tracker/screens/value_row.dart';
@@ -227,6 +228,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const MissingRecordsNotice(),
           SectionHeading(strings.exploreRangeHeading, style: text.titleMedium),
           const SizedBox(height: 8),
           Wrap(
@@ -381,6 +383,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ),
             ),
           if (complete != null) ...[
+            const MissingRecordsNotice(brief: true),
             _WhatIfCard(
               result: PlaceWhatIf.computeStops(
                 stays: trips,

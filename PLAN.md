@@ -223,6 +223,9 @@ invariants (published arithmetic, never verdicts) and the bilingual code-style r
 - **FR-13 — Fail-safe persistence.** Saves are atomic/crash-safe so an interrupted write
   never empties or corrupts the store; on unreadable data the app degrades gracefully
   (surfaces the problem, preserves what it can) rather than wiping history.
+  While stays or day visits are missing, a warning stays on totals, what-if results,
+  reminders and exports, and inside every exported file, until the user confirms they have
+  checked their records or updates the app. _(Added 2026-12-29.)_
 
 ### Onboarding, guidance & support
 

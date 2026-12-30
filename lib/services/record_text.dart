@@ -79,6 +79,7 @@ String buildRecordText(
     '',
     strings.recordDisclaimer,
     '',
+    if (record.incomplete) ...[strings.recordIncomplete, ''],
     if (record.isUnitedStates) ...[
       strings.recordSummaryTitle,
       days(strings.windowThisYear, totals.thisCalendarYear),

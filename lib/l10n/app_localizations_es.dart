@@ -524,6 +524,35 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo guardar el cambio en este dispositivo.';
 
   @override
+  String get missingRecordsTitle => 'Faltan registros en estas cifras';
+
+  @override
+  String get missingRecordsUnreadable =>
+      'No se pudieron leer algunas estancias o visitas de un día guardadas, así que no se muestran ni se cuentan, y los totales pueden ser demasiado bajos. El original se conserva en este dispositivo. Compare su lista con sus propios papeles y agregue lo que falte.';
+
+  @override
+  String missingRecordsNewer(String appName) {
+    return 'Una parte de sus datos se guardó con una versión más nueva de $appName, así que no se muestra ni se cuenta aquí, y los totales pueden ser demasiado bajos. Actualice la app.';
+  }
+
+  @override
+  String get missingRecordsChecked => 'Ya revisé mis registros';
+
+  @override
+  String get missingRecordsConfirmTitle => '¿Ocultar este aviso?';
+
+  @override
+  String get missingRecordsConfirmBody =>
+      'Hágalo solo cuando su lista esté completa. Los totales y los archivos exportados ya no dirán que pueden faltar registros. El original que no se pudo leer permanece en este dispositivo.';
+
+  @override
+  String get missingRecordsHide => 'Ocultar el aviso';
+
+  @override
+  String get recordIncomplete =>
+      'Este registro puede estar incompleto: la app no pudo leer algunas estancias o visitas de un día guardadas, y no figuran aquí.';
+
+  @override
   String get storageProblemTitle =>
       'No se pudieron leer algunos datos guardados';
 

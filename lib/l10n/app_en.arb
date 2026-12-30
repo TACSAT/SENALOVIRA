@@ -547,6 +547,27 @@
 
   "errorSaveFailed": "Your change could not be saved on this device.",
 
+  "missingRecordsTitle": "Some records are missing from these figures",
+
+  "missingRecordsUnreadable": "Some saved stays or day visits could not be read, so they are not shown or counted, and totals may be too low. The original is kept on this device. Compare your list with your own papers and add what is missing.",
+
+  "missingRecordsNewer": "Some of your data was saved by a newer version of {appName}, so it is not shown or counted here, and totals may be too low. Please update the app.",
+  "@missingRecordsNewer": {
+    "placeholders": {
+      "appName": { "type": "String" }
+    }
+  },
+
+  "missingRecordsChecked": "I have checked my records",
+
+  "missingRecordsConfirmTitle": "Hide this warning?",
+
+  "missingRecordsConfirmBody": "Only do this once your list is complete. Totals and exported files will no longer say that records may be missing. The original that could not be read stays on this device.",
+
+  "missingRecordsHide": "Hide the warning",
+
+  "recordIncomplete": "This record may be incomplete: some saved stays or day visits could not be read by the app and are not included.",
+
   "storageProblemTitle": "Some saved data could not be read",
 
   "storageProblemBody": "Part of your saved data could not be read, so it is not shown or counted. Nothing has been erased: the original is kept on this device, even after you make changes.",

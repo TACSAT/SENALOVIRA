@@ -27,6 +27,7 @@ import 'package:snowbird_in_usa_tracker/screens/alerts_screen.dart';
 import 'package:snowbird_in_usa_tracker/screens/explore_screen.dart';
 import 'package:snowbird_in_usa_tracker/screens/export_screen.dart';
 import 'package:snowbird_in_usa_tracker/screens/move_flow.dart';
+import 'package:snowbird_in_usa_tracker/screens/missing_records_notice.dart';
 import 'package:snowbird_in_usa_tracker/screens/place_names.dart';
 import 'package:snowbird_in_usa_tracker/screens/presence_table_card.dart';
 import 'package:snowbird_in_usa_tracker/screens/visits_screen.dart';
@@ -234,11 +235,6 @@ class _TripListScreenState extends State<TripListScreen> {
       await storage.setBackupReminderShown();
     }
 
-    // EN: Shown at each launch while the problem lasts (the first successful save
-    //     clears it): silence here would look like lost trips (FR-13).
-    // FR: Montré à chaque lancement tant que le problème dure (le premier
-    //     enregistrement réussi le règle) : le silence ferait croire à des séjours
-    //     perdus (FR-13).
     // EN: One note, once, for someone upgrading with trips from before places
     //     (MIG-4): no question asked, only what is new. A new user never sees
     //     it; the flag is set either way so it can never come back.
@@ -258,6 +254,12 @@ class _TripListScreenState extends State<TripListScreen> {
       }
       await storage.setPlacesNoteShown();
     }
+    // EN: Said once at a launch that could not read something: silence would look
+    //     like lost trips (FR-13). The notice on the screens then stays for as long
+    //     as records are missing (MissingRecordsNotice).
+    // FR: Dit une fois au lancement qui n'a pas pu tout lire : le silence ferait
+    //     croire à des séjours perdus (FR-13). L'avis sur les écrans reste ensuite
+    //     tant que des données manquent (MissingRecordsNotice).
     if (storage.loadProblem != StorageLoadProblem.none) {
       if (!mounted) return;
       final strings = AppLocalizations.of(context);
@@ -320,9 +322,15 @@ class _TripListScreenState extends State<TripListScreen> {
     return showDialog<void>(
       context: context,
       barrierDismissible: false,
+      // EN: Title and text scroll together: at large text a long title alone filled
+      //     a small phone and pushed the only way out off the screen.
+      // FR: Le titre et le texte défilent ensemble : en grand texte, un long titre
+      //     remplissait à lui seul un petit téléphone et poussait la seule sortie
+      //     hors de l'écran.
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(title),
-        content: SingleChildScrollView(child: Text(body)),
+        content: Text(body),
         actions: [
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(),
@@ -458,12 +466,25 @@ class _TripListScreenState extends State<TripListScreen> {
       ),
       body: trips.isEmpty
           ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Text(
-                  strings.tripListEmpty,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyLarge,
+              // EN: Scrolls, so the notice fits above it even in large text: an
+              //     empty list is where missing records matter most.
+              // FR: Défile, pour que l'avis tienne au-dessus même en grand texte :
+              //     une liste vide est là où des données manquantes comptent le
+              //     plus.
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
+                child: Column(
+                  children: [
+                    const MissingRecordsNotice(canDismiss: true),
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        strings.tripListEmpty,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             )
@@ -478,6 +499,10 @@ class _TripListScreenState extends State<TripListScreen> {
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16),
+                          child: MissingRecordsNotice(canDismiss: true),
+                        ),
                         const PresenceTableCard(),
                         if (ongoing != null)
                           Padding(
