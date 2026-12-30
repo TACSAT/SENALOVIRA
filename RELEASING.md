@@ -106,7 +106,8 @@ data on that device. Results: `DEVICE-PASS.md`.
    Repeat with high contrast on, in light and dark.
 6. Run a what-if, then save it as a planned trip.
 7. Upgrade over the previous version and confirm the old trips load.
-8. Restore a phone backup and confirm the trips and alerts return.
+8. Restore an iPhone backup, and move to another Android phone, and confirm the trips and alerts
+   return.
 9. iPhone, age signal: with a sandbox Apple Account set to a place that requires it, Apple's
    request appears once and the app works the same whatever the answer. Elsewhere, nothing
    appears. Repeat with the app lock on.

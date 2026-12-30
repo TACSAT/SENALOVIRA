@@ -1,7 +1,8 @@
 # Database design (D1)
 
 **Status: approved by the owner on 2026-12-29, with all four recommendations below.** The move itself
-is D1 in `PLAN.md`; this says how. Parts 1 and 2 of the work are written; part 3 is next.
+is D1 in `PLAN.md`; this says how. All three parts are
+written; the results are in `DEVICE-PASS.md`. Only the two tests on real phones remain.
 
 ## In short
 

@@ -10,8 +10,10 @@ import 'package:snowbird_in_usa_tracker/services/storage_service.dart';
 import 'package:sqflite/sqflite.dart';
 
 Future<StorageService> openFreshStorage(SharedPreferences prefs) =>
-    StorageService.open(prefs, () async {
-      final parent = await getTemporaryDirectory();
-      final folder = await parent.createTemp('records');
-      return RecordFiles(databaseFactory, folder.path);
-    });
+    StorageService.open(prefs, freshFiles);
+
+Future<RecordFiles> freshFiles() async {
+  final parent = await getTemporaryDirectory();
+  final folder = await parent.createTemp('records');
+  return RecordFiles(databaseFactory, folder.path);
+}

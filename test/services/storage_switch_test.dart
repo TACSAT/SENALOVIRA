@@ -10,9 +10,14 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:snowbird_in_usa_tracker/logic/input_limits.dart';
+import 'package:snowbird_in_usa_tracker/models/crossing_info.dart';
+import 'package:snowbird_in_usa_tracker/models/day_visit.dart';
+import 'package:snowbird_in_usa_tracker/models/place.dart';
 import 'package:snowbird_in_usa_tracker/models/trip.dart';
 import 'package:snowbird_in_usa_tracker/services/record_files.dart';
 import 'package:snowbird_in_usa_tracker/services/record_store.dart';
@@ -406,6 +411,50 @@ void main() {
     expect(s.recordsProblem, StorageLoadProblem.unreadable);
     await expectLater(s.saveTrips([]), throwsA(isA<StorageWriteException>()));
     expect(prefs.containsKey(_stays), isTrue);
+  });
+
+  // EN: Above 25 MB Android backs up nothing at all. The most stays and visits allowed,
+  //     every text full, in letters that take three bytes each, must stay below it.
+  // FR: Au-delà de 25 Mo, Android ne sauvegarde plus rien. Le plus de séjours et de
+  //     visites permis, tous les textes pleins, en lettres de trois octets chacune, doit
+  //     rester en dessous.
+  test('the largest history fits in the Android backup', () async {
+    String full(int length) => '日' * length;
+    final crossing = CrossingInfo(
+      timeMinutes: 1439,
+      timeZone: full(InputLimits.maxTimeZoneLength),
+      location: full(InputLimits.maxLocationLength),
+      meansOfTravel: full(InputLimits.maxMeansOfTravelLength),
+      carrier: full(InputLimits.maxCarrierLength),
+    );
+    await given({});
+    final files = filesIn(folder());
+    final s = await launch(files);
+    await s.saveTrips([
+      for (var i = 0; i < InputLimits.maxTrips; i++)
+        Trip.create(
+          arrivalDate: DateTime(2000, 1, 1 + i * 4),
+          departureDate: DateTime(2000, 1, 4 + i * 4),
+          status: TripStatus.actual,
+          place: Place.elsewhere,
+          placeName: full(InputLimits.maxPlaceNameLength),
+          name: full(InputLimits.maxTripNameLength),
+          label: full(InputLimits.maxStayLabelLength),
+          journey: full(InputLimits.maxJourneyNameLength),
+          notes: full(InputLimits.maxNotesLength),
+          arrivalInfo: crossing,
+          departureInfo: crossing,
+        ),
+    ]);
+    await s.saveVisits([
+      for (var i = 0; i < InputLimits.maxVisits; i++)
+        DayVisit.create(date: DateTime(2000, 1, 1 + i), place: Place.canada),
+    ]);
+    final size = File(files.path).lengthSync();
+    debugPrint('SIZE $size');
+    expect(size, greaterThan(15 * 1000 * 1000), reason: 'the texts are full');
+    expect(size, lessThan(25 * 1000 * 1000));
+    expect((await launch(files)).loadTrips(), hasLength(InputLimits.maxTrips));
   });
 
   // EN: Records read at launch are reused; after a change the new ones must show.

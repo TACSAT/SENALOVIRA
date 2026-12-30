@@ -31,12 +31,27 @@
 | | 2,000 stays | 10,000 stays |
 |---|---|---|
 | Load, table, first screen | under 0.2 s each | under 0.2 s each |
+| Open the database at launch (2026-12-29) | 36 ms | 59 ms |
+| Save one edit, spare included (2026-12-29) | 16 ms | 36 ms |
 | Slowest frame while scrolling | 32 ms (1 late of 281) | 11 ms (0 late of 281) |
 | Text and both CSV files | under 0.1 s each | about 0.1 s each |
 | PDF | 1.7 s | 39 to 44 s |
 
 The PDF grows much faster than the number of stays, so 10,000 is not ready. Keep the limit at
 2,000 unless the PDF is reworked. An old phone still has to be measured, at 2,000 too.
+
+**Update to the database (2026-12-29), Android emulator (release build) and iPhone 17e simulator (debug)**
+
+The version before the database (`a6069cb`) wrote 60 stays, 12 day visits, an alert, home periods
+and tracked places through its own code. The new version was then installed over it.
+
+| Step | Android | iPhone |
+|---|---|---|
+| Update, then a second launch | Every record identical; old copy removed at the second launch | Same |
+| Records file damaged | All records back from the spare, warning shown, damaged file kept | Same |
+| Backup, erase, restore (Google's local test transport) | Every record identical, spare left out | Not possible on a simulator |
+
+Still to do on real phones: restore an iPhone backup, and move to another Android phone.
 
 **Noted, not changed**
 

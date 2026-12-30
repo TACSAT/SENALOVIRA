@@ -13,12 +13,16 @@ backed up, exported or shared.**
   provinces, territories or states), day visits, the details and notes you add, your home
   base and days worked if you turn them on, your alerts and your settings. A travel
   history across several countries says a lot about a person, which is why all of it stays
-  on the device. If saved data cannot be read, a copy of it is also kept on the device so
-  that nothing is lost.
+  on the device.
+- **Recovery copies:** the app keeps a spare copy of your records on the device, in case the
+  file that holds them is damaged. What you delete or change is removed from the spare as
+  well. If saved data cannot be read, the original is kept on the device so that nothing is
+  lost. It may contain records you delete later, and stays until you uninstall the app.
 - **What we receive:** nothing. There is no account, advertising, analytics, tracking or
   crash reporting. On Android the app does not request the internet permission.
 - **Your phone backup:** if it is turned on, Apple or Google includes the app's data in it
-  under their own terms. The developer has no access to it.
+  under their own terms. The spare copy and damaged files are left out. The developer has no
+  access to it.
 - **What you share:** when you export, share or print a record, you choose who receives it,
   and what it covers: all places or one country. Before anything is shared, the app shows
   what the file will contain. Days worked are left out unless you add them for that export.
@@ -71,12 +75,17 @@ décidez s'ils sont sauvegardés, exportés ou partagés.**
   territoires ou États), vos visites d'un jour, les détails et notes que vous ajoutez, votre
   domicile et vos jours travaillés si vous les activez, vos alertes et vos réglages. Un
   historique de voyages dans plusieurs pays en dit long sur une personne ; c'est pourquoi
-  tout reste sur l'appareil. Si des données enregistrées sont illisibles, une copie en est
-  aussi gardée sur l'appareil afin de ne rien perdre.
+  tout reste sur l'appareil.
+- **Copies de secours :** l'appli garde sur l'appareil un double de vos données, au cas où le
+  fichier qui les contient serait abîmé. Ce que vous supprimez ou modifiez est aussi retiré du
+  double. Si des données enregistrées sont illisibles, l'original est gardé sur l'appareil afin
+  de ne rien perdre. Il peut contenir des données que vous supprimez plus tard, et reste
+  jusqu'à ce que vous désinstalliez l'appli.
 - **Ce que nous recevons :** rien. Aucun compte, publicité, analyse, pistage ni rapport de
   plantage. Sur Android, l'appli ne demande pas la permission d'accès à Internet.
 - **La sauvegarde de votre téléphone :** si elle est activée, Apple ou Google y inclut les
-  données de l'appli selon ses propres conditions. Le développeur n'y a pas accès.
+  données de l'appli selon ses propres conditions. Le double et les fichiers abîmés en sont
+  exclus. Le développeur n'y a pas accès.
 - **Ce que vous partagez :** quand vous exportez, partagez ou imprimez une fiche, vous
   choisissez qui la reçoit et ce qu'elle couvre : tous les lieux ou un seul pays. Avant tout
   partage, l'appli montre ce que contiendra le fichier. Les jours travaillés en sont exclus,
@@ -134,13 +143,17 @@ registros se incluyen en una copia de seguridad, se exportan o se comparten.**
   provincias, territorios o estados), las visitas de un día, los detalles y notas que
   agrega, su casa y los días trabajados si los activa, sus alertas y su configuración. Un
   historial de viajes por varios países dice mucho de una persona; por eso todo se queda en
-  el dispositivo. Si no se pueden leer los datos guardados, también se conserva una copia en
-  el dispositivo para que no se pierda nada.
+  el dispositivo.
+- **Copias de recuperación:** la app guarda en el dispositivo una copia adicional de sus
+  registros, por si se daña el archivo que los contiene. Lo que usted borra o cambia también
+  se quita de esa copia. Si no se pueden leer los datos guardados, el original se conserva en
+  el dispositivo para que no se pierda nada. Puede contener registros que usted borre después,
+  y permanece hasta que desinstale la app.
 - **Lo que recibimos:** nada. No hay cuenta, publicidad, análisis de uso, rastreo ni
   informes de fallos. En Android, la app no solicita el permiso de internet.
 - **La copia de seguridad de su teléfono:** si está activada, Apple o Google incluye en ella
-  los datos de la app según sus propias condiciones. El desarrollador no tiene acceso a
-  ella.
+  los datos de la app según sus propias condiciones. La copia adicional y los archivos dañados
+  no se incluyen. El desarrollador no tiene acceso a ella.
 - **Lo que usted comparte:** cuando exporta, comparte o imprime un registro, usted elige
   quién lo recibe y qué abarca: todos los lugares o un solo país. Antes de compartir, la app
   muestra lo que contendrá el archivo. Los días trabajados no se incluyen, a menos que usted

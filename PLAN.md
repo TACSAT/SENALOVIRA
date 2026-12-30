@@ -535,17 +535,17 @@ checked against the code and the requirements above. Sizes: S (small), M (medium
 
 | # | Change | Why | Size |
 |---|---|---|---|
-| R1 | A warning that stays on totals, what-if results and exports while some records cannot be read or come from a newer version | FR-13, NFR-4. Today it is one message at launch, so a wrong total or export can look complete | M |
+| ✅ R1 (PR #49) | A warning that stays on totals, what-if results and exports while some records cannot be read or come from a newer version | FR-13, NFR-4. Today it is one message at launch, so a wrong total or export can look complete | M |
 | R2 | Each reminder shows whether it is scheduled, blocked by the phone's permission, failed, or waiting (only the next 60 are scheduled) | FR-9, FR-19. Failures are silent today | M |
 | R3 | App lock: hide the app-switcher preview, and drop keyboard focus behind the lock | WRK-11. The lock covers the screen but not these two | M |
-| R4 | Ask before deleting a day visit | FR-21 already requires it for destructive actions | S |
+| ✅ R4 (PR #50) | Ask before deleting a day visit | FR-21 already requires it for destructive actions | S |
 | R5 | Remove leftover export files at launch, and when creating a file fails | `PRIVACY.md` says the copy is deleted once sharing ends; one left by a failure stays until the next export | S |
-| R6 | Say in `PRIVACY.md` that a recovery copy of unreadable records can outlast deletion in the app, until uninstall | The policy does not mention these copies | S |
-| R7 | "Reached as of today" counts recorded days only; a forecast that depends on plans says so, and points out past plans not yet confirmed (#42) | NFR-4. Today a plan nobody confirmed can make a target look reached | M |
+| ✅ R6 (with D1) | Say in `PRIVACY.md` that a recovery copy of unreadable records can outlast deletion in the app, until uninstall | The policy does not mention these copies | S |
+| ✅ R7 (PR #48) | "Reached as of today" counts recorded days only; a forecast that depends on plans says so, and points out past plans not yet confirmed (#42) | NFR-4. Today a plan nobody confirmed can make a target look reached | M |
 | R8 | The export preview matches the chosen format, above all the day-by-day file, which covers fixed dates and leaves out notes and crossing details (#43) | EXP-6. The preview describes the saved stays whatever the format | S to M |
 | R9 | Export errors in plain words, with a retry or the plain-text file, never the raw error text (#43) | NFR-5 | S |
-| R10 | A new actual stay or visit starts on the last recorded place, never on a planned one (#44) | NFR-4. A future plan can fill in the wrong place today | S |
-| R11 | Edit a day visit in place: its date, place and worked mark, or confirm a planned one, keeping the original if the save fails (#42) | The alert list asks people to mark past plans as actual, and a visit can only be deleted and entered again today | M |
+| ✅ R10 (PR #47) | A new actual stay or visit starts on the last recorded place, never on a planned one (#44) | NFR-4. A future plan can fill in the wrong place today | S |
+| ✅ R11 (PR #50) | Edit a day visit in place: its date, place and worked mark, or confirm a planned one, keeping the original if the save fails (#42) | The alert list asks people to mark past plans as actual, and a visit can only be deleted and entered again today | M |
 | ✅ | Screen readers can open regions and mark work days | FR-21. Merged 2026-12-29 (PR #41) | S |
 
 Order: what can make a figure wrong or misleading first (R10, R7, R1), then R11 with R4 (the
@@ -561,6 +561,9 @@ the small ones (R5, R6), then R3 with D2.
   convert. Conditions: the file stays inside the phone backup (FR-11); the old copy is removed only
   after the new one has been read back and checked; records in the old format still open (FR-12);
   no permission is added; and backup and restore are tested on both platforms.
+  **Built 2026-12-29** and tested on the Android emulator and an iPhone simulator (`DEVICE-PASS.md`).
+  Open: backup and restore on a real iPhone, a move to another Android phone, and the teagarden.net
+  privacy page.
 - **D2, reminder text: hide the details when the app lock is on.** A setting controls it, on by
   default with the lock. Hidden reminders name no place, label or number of days. `PRIVACY.md` and
   the teagarden.net privacy page change with it.
