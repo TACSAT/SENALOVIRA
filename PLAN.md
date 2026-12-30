@@ -519,3 +519,64 @@ Where this differs from a tick above, this section governs.
 - **Open:** the fluent reviews of the French and the Spanish draft, testing on real phones, the
   trial by travellers, the Android signing key, and the remaining
   dependency upgrades. The iPhone and iPad version comes first, in the United States and Canada.
+
+## Recommendations from issues #39 and #40 (2026-12-29)
+
+**Status: proposed.** Nothing here is in scope until the owner approves it. Both issues were
+checked against the code and the requirements above. Sizes: S (small), M (medium), L (large).
+
+### Before the first public release
+
+| # | Change | Why | Size |
+|---|---|---|---|
+| R1 | A warning that stays on totals, what-if results and exports while some records cannot be read or come from a newer version | FR-13, NFR-4. Today it is one message at launch, so a wrong total or export can look complete | M |
+| R2 | Each reminder shows whether it is scheduled, blocked by the phone's permission, failed, or waiting (only the next 60 are scheduled) | FR-9, FR-19. Failures are silent today | M |
+| R3 | App lock: hide the app-switcher preview, and drop keyboard focus behind the lock | WRK-11. The lock covers the screen but not these two | M |
+| R4 | Ask before deleting a day visit | FR-21 already requires it for destructive actions | S |
+| R5 | Remove leftover export files at launch, and when creating a file fails | `PRIVACY.md` says the copy is deleted once sharing ends; one left by a failure stays until the next export | S |
+| R6 | Say in `PRIVACY.md` that a recovery copy of unreadable records can outlast deletion in the app, until uninstall | The policy does not mention these copies | S |
+| ✅ | Screen readers can open regions and mark work days | FR-21. Merged 2026-12-29 (PR #41) | S |
+
+Suggested order: R1, R2, R4, R5 and R6, then R3.
+
+### Owner decisions
+
+- **D1, storage.** Stays, visits and alerts are kept with `shared_preferences`, whose own page says
+  it "must not be used for storing critical data". Moving to a transactional database is L.
+  Recommended before the first **public** release, while private testing runs: there would then be
+  no public data to migrate. If that delays the release too much, ship with R1 and make it the
+  first update. The database file must stay inside the phone backup (FR-11).
+- **D2, reminder text.** It names the place on the lock screen, as `PRIVACY.md` says. Recommended:
+  a setting to hide the details, on by default when the app lock is on.
+
+### After the first release
+
+- **Erase everything:** one confirmed action that also removes recovery copies and pending
+  reminders (M).
+- **Large text:** follow Android's uneven scaling exactly, and a list instead of the calendar where
+  seven days do not fit at 48 points (M).
+- **Exports:** leave out notes, crossing details or names on request (M).
+- **PDF accessibility:** the `pdf` package in use writes no accessibility tags. Never claim an
+  accessible PDF; the plain-text export is the accessible one.
+- **Shortcuts (#39):** "Show recorded days" and "Open What If" from the app icon, and through
+  Siri on iPhone. They only open a screen, behind the app lock, and carry no travel data (S to M).
+
+### On-device AI (#39): not now
+
+Turning a pasted itinerary into a what-if draft is useful, and the design in the issue (a draft to
+review, totals from the existing code, nothing saved without asking) is the right one. But:
+
+- **Android:** ML Kit's terms say it processes the text on the phone but sends Google metrics about
+  its use. That breaks invariant 3 and NFR-1, and would change the Data safety answers. Its prompt
+  feature is also in beta. Not acceptable unless that changes.
+- **iPhone:** Apple's on-device model needs iOS 26 and a recent device; the app supports iOS 15.
+  Study it after the first release: Apple's terms, any data sent, and quality in all three languages.
+- **Voice through Gemini (AppFunctions):** still an experimental preview. Look again when stable.
+- **Alternative to study first:** recognise dates and place names in pasted text with ordinary code.
+  It would work on every phone, offline, and can be tested.
+
+### Release checks to add to `RELEASING.md`
+
+If approved: the main tasks with VoiceOver, Voice Control, TalkBack and a hardware keyboard on real
+phones; the app-switcher preview with the lock on; backup and restore; and the iOS archive privacy
+report against `store/privacy-forms.md`.
